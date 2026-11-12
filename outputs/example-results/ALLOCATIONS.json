@@ -1,0 +1,22 @@
+[
+  {
+    "SLURM_ARRAY_JOB_ID": "1859237",
+    "SLURM_ARRAY_TASK_ID": "0",
+    "job_id": "1859237",
+    "hostname": "node-a",
+    "pid": 2350790,
+    "entered_epoch": 1793588785.0838268,
+    "invocation_id": "7563025c2dbf4f32bfa4f740e9a5a1bf",
+    "optional_slurm_restart_count": "0"
+  },
+  {
+    "SLURM_ARRAY_JOB_ID": "1859237",
+    "SLURM_ARRAY_TASK_ID": "0",
+    "job_id": "1859237",
+    "hostname": "node-b",
+    "pid": 213795,
+    "entered_epoch": 1793591025.7167733,
+    "invocation_id": "21329b42f81c4352aadc10b9169a1ea3",
+    "optional_slurm_restart_count": "0"
+  }
+]

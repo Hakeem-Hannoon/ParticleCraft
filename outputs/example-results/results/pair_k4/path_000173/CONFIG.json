@@ -1,0 +1,31 @@
+{
+  "parameters": {
+    "n": 2,
+    "d": 3,
+    "kappa": 4,
+    "denominator": 2,
+    "T": 2,
+    "a": 0.05,
+    "b": 4,
+    "hmax": 0.02,
+    "level": 3,
+    "epsilon": 0.01,
+    "c_brown": 0.8,
+    "c_drift": 0.2,
+    "c_stiff": 0.2,
+    "drift_multiplier": 4,
+    "boundary_eta": 0.25,
+    "boundary_factor": 0.4,
+    "crossing": "shift",
+    "interaction": "capped",
+    "method": "heun",
+    "tag_boundaries": "single",
+    "tags": [
+      2
+    ]
+  },
+  "geometry": "pair.txt",
+  "seed": "20261102004",
+  "trajectories": 256,
+  "coordinate_samples": 8
+}

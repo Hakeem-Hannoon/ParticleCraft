@@ -1,0 +1,15 @@
+{
+  "configuration_sha256": "1307499c10424d1dc3205601a81f54057fe3e4cdc7280daf7212007444629fbf",
+  "trajectory_id": 41,
+  "seed": "20261102004",
+  "executable_sha256": "ccf5e158b3359a29c907e6262478e72e1b1e8571d54d7ea95426f41980fa40fe",
+  "artifacts": {
+    "events.csv": "a611d37d58d5d4fc3bd20a9ef4c984407ae3210e176092403cbf498045c3b32a",
+    "events.csv.meta.json": "8863d70252e9770dc290e256e2c96ca40143640edd4b00c4cd24a1a09267ba96",
+    "coordinates.jsonl": "c04c3828283818ed631411eeb46dc98dc2ec0400884cb80d9b0bcaff31923cd5",
+    "CONFIG.json": "1020fe060583712c43d55f2203803d3119e2b25cb107aa26222857b6569addb1",
+    "geometry.txt": "9f36e9685c5ce05bfbb1f1c271fee37dad48621de8390a3fdd04cc9b52d1da61",
+    "BUILD.json": "0c1795ccca875f32dc2d117cb94316f2d1738839ac077dbcb122a4d5bae34b9b"
+  },
+  "completed_epoch": 1793588860.2691355
+}

@@ -1,0 +1,75 @@
+%% Backward PDE solved separately for each attraction strength
+allSolutions=cell(3,1); gridChanges=zeros(3,1);
+for setting=1:3
+ delta=3-kappas(setting)/2;
+outputTimes=unique([0 linspace(0,T,401) data{setting}(:,1)'])';
+nodeCounts=[513 1025]; baseSteps=[8192 16384];
+solutions=cell(2,1);
+for resolution=1:2
+    y=unique([linspace(log(a),log(b),nodeCounts(resolution)) log(R0)])';
+    radius=exp(y); leftWidth=y(2:end-1)-y(1:end-2);
+    rightWidth=y(3:end)-y(2:end-1);
+    diffusion=2./radius(2:end-1); drift=(delta-2)./radius(2:end-1);
+    leftRate=2*diffusion./(leftWidth.*(leftWidth+rightWidth))-drift.*rightWidth./(leftWidth.*(leftWidth+rightWidth));
+    rightRate=2*diffusion./(rightWidth.*(leftWidth+rightWidth))+drift.*leftWidth./(rightWidth.*(leftWidth+rightWidth));
+    bad=leftRate<=0 | rightRate<=0;
+    leftRate(bad)=2*diffusion(bad)./(leftWidth(bad).*(leftWidth(bad)+rightWidth(bad)))+max(-drift(bad),0)./leftWidth(bad);
+    rightRate(bad)=2*diffusion(bad)./(rightWidth(bad).*(leftWidth(bad)+rightWidth(bad)))+max(drift(bad),0)./rightWidth(bad);
+    nInterior=numel(leftRate); row=(1:nInterior)';
+    generator=sparse([row;row(2:end);row(1:end-1)], ...
+        [row;row(1:end-1);row(2:end)], ...
+        [-(leftRate+rightRate);leftRate(2:end);rightRate(1:end-1)],nInterior,nInterior);
+    boundary=zeros(nInterior,2); boundary(1,1)=leftRate(1); boundary(end,2)=rightRate(end);
+    scale=min(a,T)/32;
+    timeMesh=unique([outputTimes;scale*expm1(linspace(0,log1p(T/scale),baseSteps(resolution)+1))']);
+    timeMesh=timeMesh(timeMesh>=0 & timeMesh<=T);
+    [isOutput,outputIndex]=ismember(timeMesh,outputTimes);
+    values=zeros(nInterior,2); output=zeros(numel(outputTimes),2);
+    identity=speye(nInterior);
+    [~,initialIndex]=min(abs(y-log(R0)));
+    for step=2:numel(timeMesh)
+        dt=timeMesh(step)-timeMesh(step-1);
+        values=(identity-dt*generator)\(values+dt*boundary);
+        if isOutput(step)
+            output(outputIndex(step),:)=values(initialIndex-1,:);
+        end
+    end
+    assert(all(output(:)>=-1e-12 & output(:)<=1+1e-12));
+    assert(all(sum(output,2)<=1+1e-10));
+    solutions{resolution}=output;
+end
+
+ allSolutions{setting}=solutions{2};
+ gridChanges(setting)=max(abs(solutions{2}(:)-solutions{1}(:)));
+end
+%% Plot probabilities and pointwise binomial intervals
+fig=figure('Color','w','Position',[60 60 1100 450]);
+tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
+for side=1:2
+ ax=nexttile; hold on;
+ for setting=1:3
+  aa=data{setting}; col=2+3*(side-1);
+  curves(setting)=plot(outputTimes,allSolutions{setting}(:,side),...
+   '-','Color',colours(setting,:),'LineWidth',1.3);
+  errorbar(aa(:,1),aa(:,col),aa(:,col)-aa(:,col+1),aa(:,col+2)-aa(:,col),...
+   'o','Color',colours(setting,:),'MarkerFaceColor',colours(setting,:),...
+   'MarkerSize',4,'LineWidth',.9,'CapSize',4,'LineStyle','none');
+ end
+ xlabel('$t$');
+ if side==1, ylabel('$U_a(t,R_0),\widehat F_a(t)$');
+ else, ylabel('$U_b(t,R_0),\widehat F_b(t)$'); end
+ xlim([0,T]); ylim([0,1]); grid on; box on; set(ax,'FontSize',fontSize);
+ legend(curves,{'$\kappa=0$','$\kappa=4$','$\kappa=6$'},'Location','northwest');
+end
+%% Export vector figure, preview and PDE convergence diagnostic
+allAxes=findall(fig,'Type','axes');
+for axesIndex=1:numel(allAxes)
+ allAxes(axesIndex).Toolbar.Visible='off'; disableDefaultInteractivity(allAxes(axesIndex));
+end
+drawnow;
+exportgraphics(fig,fullfile(pwd,'acceptance_first_passage.pdf'),'ContentType','vector');
+exportgraphics(fig,fullfile(pwd,'acceptance_first_passage.png'),'Resolution',180);
+fid=fopen('pde_validation.json','w');
+fprintf(fid,'%s',jsonencode(struct('kappa',kappas,'max_grid_difference',gridChanges,...
+ 'node_counts',nodeCounts,'time_steps',baseSteps))); fclose(fid);
+predictions=cell(3,1); for setting=1:3, predictions{setting}=interp1(outputTimes,allSolutions{setting},data{setting}(:,1)); end; fid=fopen('reference_predictions.json','w'); fprintf(fid,'%s',jsonencode(struct('predictions',{predictions},'grid_changes',gridChanges))); fclose(fid); disp(gridChanges);

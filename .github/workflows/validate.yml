@@ -1,0 +1,42 @@
+name: Research validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Verify release checksums
+        run: python code/verify_release.py
+      - name: Run supplied regression and Brownian reference checks
+        working-directory: code
+        run: python check_installation.py --reference
+      - name: Check sample preparation integrity
+        working-directory: code
+        run: python -m unittest -v test_prepare_sample test_make_figures
+      - name: Verify supplied sample and prepare Figure 18 scripts
+        working-directory: code
+        run: |
+          python prepare_sample.py --verify-only
+          python make_figures.py ../outputs/example-results/results --output ../results/figures
+      - name: Recompute all 769 scientific example paths
+        working-directory: code
+        run: python run_paper_examples.py
+      - name: Verify research snapshot after checks
+        if: always()
+        run: python code/verify_release.py
+      - name: Retain new validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-reports
+          path: |
+            results/validation/LOCAL_CHECK.*
+            results/validation/REFERENCE_CHECK.json
+            results/paper/
+            results/paper_figures/

@@ -1,0 +1,12 @@
+Saved /scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/results/pair_k0/summary.csv
+256/256 paths complete; unresolved outcomes remain in the bounds.
+Saved /scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/results/pair_k4/summary.csv
+256/256 paths complete; unresolved outcomes remain in the bounds.
+Saved /scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/results/pair_k6/summary.csv
+256/256 paths complete; unresolved outcomes remain in the bounds.
+0: complete; events and coordinates saved
+0: complete; events and coordinates saved
+0: checkpoint saved; continuing the same trajectory
+Checkpoint saved; requesting continuation of Slurm task 1859237_0
+[2026-11-01T19:09:38.432] error: *** JOB 1859237 ON node-a CANCELLED AT 2026-11-01T19:09:38 DUE TO JOB REQUEUE ***
+0: complete; events and coordinates saved

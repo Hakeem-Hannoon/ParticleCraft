@@ -1,0 +1,9 @@
+{
+  "origin": "C:\\research\\SDE\\v30\\cpc\\r001\\payload\\src",
+  "source_files": {
+    "checkpoint.h": "dca23d202d2f78084e08edf8cb748cbd684e35f2fbb95b771918e813d7f54265",
+    "coordinates.h": "7a703601dfad8bc2adedccb5b07e028be2d1510652b56315c1614b6532411334",
+    "sde20.c": "9902988aee24cd9caf6cb3f7ef5e253ab3a58a45c5fbf6907ca759177535aac2",
+    "sde_large.c": "86e31b69bd17fa641d94f9eb5d0106b0fc475267b49ae0c08f8d9d1bff116cd4"
+  }
+}

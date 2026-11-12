@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/cvmfs/soft.computecanada.ca/gentoo/2023/x86-64-v3/usr/x86_64-pc-linux-gnu/gcc-bin/12/gcc",
+    "-O3",
+    "-std=c99",
+    "-Wall",
+    "-Wextra",
+    "/scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/software_r002/src/sde_large.c",
+    "-o",
+    "/scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/software_r002/build/particles",
+    "-lm"
+  ],
+  "compiler": "gcc (Gentoo 12.3.1_p20230526 p2) 12.3.1 20230526\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "platform": "Linux-5.14.0-687.29.1.el9_8.x86_64-x86_64-AMD_EPYC_9655_96-Core_Processor-with-glibc2.37",
+  "processor": "AMD EPYC 9655 96-Core Processor",
+  "logical_cpus": 192,
+  "python": "3.11.5",
+  "executable_sha256": "ccf5e158b3359a29c907e6262478e72e1b1e8571d54d7ea95426f41980fa40fe",
+  "sources": {
+    "checkpoint.h": "dca23d202d2f78084e08edf8cb748cbd684e35f2fbb95b771918e813d7f54265",
+    "coordinates.h": "7a703601dfad8bc2adedccb5b07e028be2d1510652b56315c1614b6532411334",
+    "sde20.c": "9902988aee24cd9caf6cb3f7ef5e253ab3a58a45c5fbf6907ca759177535aac2",
+    "sde_large.c": "86e31b69bd17fa641d94f9eb5d0106b0fc475267b49ae0c08f8d9d1bff116cd4"
+  }
+}

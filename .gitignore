@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+/code/build/
+/results/
+/code/results/
+/code/sample/
+/code/validation/LOCAL_CHECK.json
+/code/validation/LOCAL_CHECK.log
+/code/validation/REFERENCE_CHECK.json

@@ -1,0 +1,9 @@
+{
+  "config": "/scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/inputs/restart.json",
+  "output": "/scratch/researcher/v30_cpc_acceptance_r002/run_1ff6f4b4e51c70bb20f8/results/restarted",
+  "configuration_sha256": "e33a3465b02ad796eafbea2c6aeb8e488b2a2799aa49526e77817e7ef96fb6cb",
+  "executable_sha256": "ccf5e158b3359a29c907e6262478e72e1b1e8571d54d7ea95426f41980fa40fe",
+  "scheduler": {
+    "minutes": 10
+  }
+}

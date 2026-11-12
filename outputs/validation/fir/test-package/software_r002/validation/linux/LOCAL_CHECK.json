@@ -1,0 +1,99 @@
+{
+  "release": "0.2.0-rc1",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "checks": [
+    {
+      "command": [
+        "cpc.py",
+        "doctor"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.14433379799999813
+    },
+    {
+      "command": [
+        "cpc.py",
+        "build",
+        "--cc",
+        "gcc"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.7213768439999981
+    },
+    {
+      "command": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_package",
+        "test_release"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.22893447800000644
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud6.json",
+        "/tmp/cpc check 2q_f_j4x/cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.0714010060000021
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud6.json",
+        "/tmp/cpc check 2q_f_j4x/cloud6",
+        "--index",
+        "0"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.035892711999998994
+    },
+    {
+      "command": [
+        "cpc.py",
+        "summarize",
+        "/tmp/cpc check 2q_f_j4x/cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.03453519400000005
+    },
+    {
+      "command": [
+        "cpc.py",
+        "analyze",
+        "/tmp/cpc check 2q_f_j4x/cloud6",
+        "--geometry"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.1066682969999988
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud50.json",
+        "/tmp/cpc check 2q_f_j4x/cloud50"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.048774305000002
+    },
+    {
+      "command": [
+        "cpc.py",
+        "sweep",
+        "/tmp/cpc check 2q_f_j4x/sweep",
+        "examples/cloud6.json",
+        "examples/cloud50.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.0890320470000034
+    }
+  ],
+  "passed": true
+}

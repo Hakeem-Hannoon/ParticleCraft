@@ -1,0 +1,99 @@
+{
+  "release": "0.2.0-rc1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "checks": [
+    {
+      "command": [
+        "cpc.py",
+        "doctor"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.2202817000215873
+    },
+    {
+      "command": [
+        "cpc.py",
+        "build",
+        "--cc",
+        "gcc"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.9834154000272974
+    },
+    {
+      "command": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_package",
+        "test_release"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.281200399971567
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud6.json",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.7804578000213951
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud6.json",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6",
+        "--index",
+        "0"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.17004669993184507
+    },
+    {
+      "command": [
+        "cpc.py",
+        "summarize",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.27340609999373555
+    },
+    {
+      "command": [
+        "cpc.py",
+        "analyze",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6",
+        "--geometry"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.32560059998650104
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "examples/cloud50.json",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud50"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.8030315999640152
+    },
+    {
+      "command": [
+        "cpc.py",
+        "sweep",
+        "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\sweep",
+        "examples/cloud6.json",
+        "examples/cloud50.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.4046518999384716
+    }
+  ],
+  "passed": true
+}
