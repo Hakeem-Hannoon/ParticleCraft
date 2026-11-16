@@ -4,7 +4,7 @@ from pathlib import Path
 import cpc
 HERE=Path(__file__).resolve().parent
 def run(output):
-    if not cpc.EXE.is_file():raise RuntimeError('Build the source first: python cpc.py build')
+    if not cpc.EXE.is_file():raise RuntimeError('Build the source first: python code/cpc.py build')
     configs=[cpc.INPUTS/f'{name}.json' for name in ('pair_k0','pair_k4','pair_k6','geometry')]
     subprocess.run([sys.executable,str(HERE/'cpc.py'),'sweep',str(Path(output).resolve()),*[str(p) for p in configs]],check=True)
     for config in configs:

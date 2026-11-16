@@ -20,13 +20,13 @@ Start with [reproducibility](REPRODUCIBILITY.md) for the supported workflows. Pa
 | [`test_package.py`](../code/test_package.py), [`test_release.py`](../code/test_release.py) | Regression coverage for continuation, file integrity, input handling, statistics, geometry, and simulated Slurm responses. |
 | [`make_first_passage.m`](../code/matlab/make_first_passage.m), [`make_geometry.m`](../code/matlab/make_geometry.m) | The supplied standalone Figure 18 calculations and plots. Newly generated equivalents use newly computed observations. |
 | [`test_make_figures.py`](../code/test_make_figures.py) | Tests separate figure destinations, unchanged inputs, input/evidence overlap protection, and rejection of corrupted results. |
-| [`test_prepare_sample.py`](../code/test_prepare_sample.py) | Eleven compiler-independent tests for copying, repeat execution, checksum failures, missing files, source/destination overlap, and overwrite/path protection. Run `python3 -m unittest -v test_prepare_sample` from `code/`. |
+| [`test_prepare_sample.py`](../code/test_prepare_sample.py) | Eleven compiler-independent tests for copying, repeat execution, checksum failures, missing files, source/destination overlap, and overwrite/path protection. Run `python3 -m unittest discover -s code -p 'test_prepare_sample.py' -v` from the repository root. |
 | [`verify_release.py`](../code/verify_release.py) | Checks the distributed files against `docs/FILE_MANIFEST.json`. Run from the repository root as `python3 code/verify_release.py`. |
 
 
 The [example figure inventory](../README.md#example-figures) describes the two included plotting scripts.
 
-All runnable example inputs are shared under [`outputs/example-results/inputs/`](../outputs/example-results/inputs/); there is no separate `code/examples/` copy. `cpc.INPUTS` resolves this directory relative to the installed repository.
+All runnable example inputs are shared under [`code/examples/`](../code/examples/); recorded inputs under `data/examples/inputs/` are retained as historical evidence. `cpc.INPUTS` resolves `code/examples/` relative to `cpc.py`.
 
 ## MATLAB templates and standalone scripts
 
@@ -38,7 +38,7 @@ The two `.m` scripts in `code/matlab/` already embed the supplied observations a
 
 | Output | Meaning |
 | --- | --- |
-| `build/BUILD.json` | Compiler, source and executable identity for the current build. |
+| `code/build/BUILD.json` | Compiler, source and executable identity for the current build. |
 | `path_*/events.csv` | First recorded event and cost information for monitored subsets. Count trajectory cost once using its `cost_primary=1` row. |
 | `path_*/coordinates.jsonl` | Initial, requested-time, contraction-stage, event and terminal coordinate snapshots. Times are accepted numerical states, not interpolated exact boundary hits. |
 | `path_*/COMPLETE.json` | Receipt and hashes used to verify completed results. |

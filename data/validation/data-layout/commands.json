@@ -1,0 +1,68 @@
+[
+  {
+    "command": [
+      "python3",
+      "code/check_installation.py",
+      "--reference"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "code",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/prepare_sample.py",
+      "--verify-only"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/make_figures.py",
+      "data/examples",
+      "--output",
+      "results/figures"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/prepare_sample.py",
+      "--output",
+      "results/sample"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/make_figures.py",
+      "results/sample",
+      "--output",
+      "results/sample_figures"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/run_paper_examples.py"
+    ],
+    "exit_code": 0
+  }
+]

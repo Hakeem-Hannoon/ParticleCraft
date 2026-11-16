@@ -6,12 +6,14 @@ Code, reproducible examples, and verified sample results accompanying the paper.
 
 ```text
 code/       C solver, Python commands and tests, MATLAB figure scripts
-outputs/    Supplied example inputs, observations and historical validation
-docs/      Mathematical reference, run guide and reproduction instructions
+data/       Supplied observations and historical validation evidence
+docs/       Mathematical reference, run guide and reproduction instructions
 results/    Generated locally; excluded from the distribution
 ```
 
-Start with `code/cpc.py` for simulations, `code/prepare_sample.py` to verify supplied results, and `code/make_figures.py` to prepare plots. Example inputs are in [`outputs/example-results/inputs/`](outputs/example-results/inputs/); saved trajectories are in `outputs/example-results/results/`. The [script reference](docs/SCRIPTS.md) describes the remaining files.
+`data/` contains supplied files; `results/` contains newly generated files. Runnable configurations and starting coordinates live in `code/examples/`.
+
+Start with `code/cpc.py` for simulations, `code/prepare_sample.py` to verify supplied results, and `code/make_figures.py` to prepare plots. Example inputs are in [`code/examples/`](code/examples/); saved trajectories are in `data/examples/`. The [script reference](docs/SCRIPTS.md) describes the remaining files.
 
 ## Quick start
 
@@ -21,26 +23,25 @@ From the repository root:
 
 ```bash
 python3 code/verify_release.py
-cd code
-python3 check_installation.py --reference
-python3 cpc.py run ../outputs/example-results/inputs/cloud6.json ../results/cloud6
-python3 cpc.py summarize ../results/cloud6
-python3 cpc.py analyze ../results/cloud6 --geometry
+python3 code/check_installation.py --reference
+python3 code/cpc.py run code/examples/cloud6.json results/cloud6
+python3 code/cpc.py summarize results/cloud6
+python3 code/cpc.py analyze results/cloud6 --geometry
 ```
 
 The checker builds the solver and ends with `ALL LOCAL CHECKS PASSED`. The example runs eight six-particle paths. Use a new output folder whenever you change inputs or rebuild. See the [run guide](docs/RUN_GUIDE.md) for compiler options, single trajectories, continuation, and Slurm submission.
 
 ## Example figures
 
-Choose one route from `code/`:
+Choose one route from the repository root:
 
 ```bash
 # Reuse the supplied observations:
-python3 prepare_sample.py --verify-only
-python3 make_figures.py ../outputs/example-results/results --output ../results/figures
+python3 code/prepare_sample.py --verify-only
+python3 code/make_figures.py data/examples --output results/figures
 
 # Or recompute all 769 scientific example paths:
-python3 run_paper_examples.py
+python3 code/run_paper_examples.py
 ```
 
 From the repository root, open `results/figures/` in MATLAB for supplied observations, or `results/paper_figures/` for fresh simulations. Run `make_first_passage` and `make_geometry` to create the probability and geometry panels of Figure 18. The two scripts in `code/matlab/` can also run directly with their embedded observations.
@@ -56,7 +57,7 @@ These commands reproduce the small Section 5 examples. The larger Sections 3–4
 
 MIT License
 
-Copyright (c) 2026 ParticleCraft contributors
+Copyright (c) 2026 Hakeem Hannoon, Damir Kinzebulatov, and Alexey Shevyakov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

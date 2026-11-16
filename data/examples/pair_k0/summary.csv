@@ -1,0 +1,2 @@
+k,intended_paths,completed_paths,unresolved_paths,inward_events,contraction_fraction_lower,contraction_fraction_upper,wilson95_envelope_lower,wilson95_envelope_upper
+2,256,256,0,27,0.10546875,0.10546875,0.07350191137657121,0.14910097533446798

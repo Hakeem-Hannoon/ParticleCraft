@@ -1,0 +1,11 @@
+Checking: cpc.py doctor
+Checking: cpc.py build --cc gcc
+Checking: -m unittest -v test_package test_release
+Checking: cpc.py run <validation-copy>/code/examples/cloud6.json <temporary-check>/cloud6
+Checking: cpc.py run <validation-copy>/code/examples/cloud6.json <temporary-check>/cloud6 --index 0
+Checking: cpc.py summarize <temporary-check>/cloud6
+Checking: cpc.py analyze <temporary-check>/cloud6 --geometry
+Checking: cpc.py run <validation-copy>/code/examples/cloud50.json <temporary-check>/cloud50
+Checking: cpc.py sweep <temporary-check>/sweep <validation-copy>/code/examples/cloud6.json <validation-copy>/code/examples/cloud50.json
+Checking: verify_reference.py --output <temporary-check>/reference
+ALL LOCAL CHECKS PASSED. Reports: <validation-copy>/results/validation

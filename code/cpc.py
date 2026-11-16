@@ -16,7 +16,7 @@ import time
 VERSION = "0.2.0-rc1"
 
 HERE = Path(__file__).resolve().parent
-INPUTS = HERE.parent / "outputs/example-results/inputs"
+INPUTS = HERE / "examples"
 EXE = HERE / "build" / ("particles.exe" if os.name == "nt" else "particles")
 ALLOWED = {
     "n", "d", "kappa", "denominator", "T", "a", "b", "hmax", "level", "epsilon",
@@ -102,7 +102,7 @@ def configuration(path):
                 "boundary_eta", "boundary_factor", "crossing", "interaction",
                 "method", "tag_boundaries", "tags"}
     if set(cfg["parameters"]) != required:
-        raise ValueError("Provide every numerical parameter listed in outputs/example-results/inputs/cloud6.json.")
+        raise ValueError("Provide every numerical parameter listed in code/examples/cloud6.json.")
     if not isinstance(cfg["seed"], str) or not cfg["seed"].isdigit() or int(cfg["seed"]) >= 2**64:
         raise ValueError("seed must be a decimal string representing an unsigned 64-bit integer.")
     for key in ("trajectories", "coordinate_samples"):
@@ -164,9 +164,9 @@ def verify_complete(folder):
 
 def run_one(config_path, out, index, slice_seconds, max_slices, retries):
     if not EXE.is_file():
-        raise RuntimeError("Build first: python cpc.py build")
+        raise RuntimeError("Build first: python code/cpc.py build")
     if not (EXE.parent / "BUILD.json").is_file() or load(EXE.parent / "BUILD.json")["executable_sha256"] != sha(EXE):
-        raise RuntimeError("Executable/build record mismatch. Repeat: python cpc.py build")
+        raise RuntimeError("Executable/build record mismatch. Repeat: python code/cpc.py build")
     cfg, geometry, fingerprint = configuration(config_path)
     if not 0 <= index < cfg["trajectories"]:
         raise ValueError("Trajectory index is outside the configured range.")

@@ -10,7 +10,7 @@ import unittest
 
 import make_figures
 
-SOURCE = Path(__file__).resolve().parent.parent / "outputs/example-results/results"
+SOURCE = Path(__file__).resolve().parent.parent / "data/examples"
 
 
 def hashes(root):
@@ -41,7 +41,7 @@ class FigurePreparationTests(unittest.TestCase):
 
     def test_output_cannot_overlap_inputs_or_supplied_evidence(self):
         for output in [SOURCE, SOURCE / "figures", SOURCE.parent,
-                       SOURCE.parent.parent / "validation/new-figures"]:
+                       SOURCE.parent / "validation/new-figures"]:
             with self.subTest(output=output):
                 with self.assertRaisesRegex(ValueError, "separate"):
                     make_figures.generate(SOURCE, output)

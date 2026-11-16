@@ -14,19 +14,17 @@ jobs:
       - name: Verify release checksums
         run: python code/verify_release.py
       - name: Run supplied regression and Brownian reference checks
-        working-directory: code
-        run: python check_installation.py --reference
+        run: python code/check_installation.py --reference
       - name: Check sample preparation integrity
-        working-directory: code
-        run: python -m unittest -v test_prepare_sample test_make_figures
-      - name: Verify supplied sample and prepare Figure 18 scripts
-        working-directory: code
         run: |
-          python prepare_sample.py --verify-only
-          python make_figures.py ../outputs/example-results/results --output ../results/figures
+          python -m unittest discover -s code -p 'test_prepare_sample.py' -v
+          python -m unittest discover -s code -p 'test_make_figures.py' -v
+      - name: Verify supplied sample and prepare Figure 18 scripts
+        run: |
+          python code/prepare_sample.py --verify-only
+          python code/make_figures.py data/examples --output results/figures
       - name: Recompute all 769 scientific example paths
-        working-directory: code
-        run: python run_paper_examples.py
+        run: python code/run_paper_examples.py
       - name: Verify research snapshot after checks
         if: always()
         run: python code/verify_release.py

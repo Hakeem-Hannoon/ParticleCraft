@@ -1,0 +1,76 @@
+
+COMMAND: ["cpc.py", "doctor"]
+Python: 3.12.14 Platform: Windows-11-10.0.26200-SP0
+GCC: C:\Strawberry\c\bin\gcc.EXE
+Clang: not found
+Executable: C:\research\SDE\_numerics\cpc_release_r002\build\particles.exe
+Simulation and summary need no Python packages. MATLAB is optional, for figures.
+
+COMMAND: ["cpc.py", "build", "--cc", "gcc"]
+Built C:\research\SDE\_numerics\cpc_release_r002\build\particles.exe
+
+COMMAND: ["-m", "unittest", "-v", "test_package", "test_release"]
+0: complete; events and coordinates saved
+0: complete; events and coordinates saved
+0: complete; events and coordinates saved
+0: complete (verified existing output)
+Saved C:\Users\researcher\AppData\Local\Temp\tmpxxxcyiyl\results\summary.csv
+1/2 paths complete; unresolved outcomes remain in the bounds.
+0: complete; events and coordinates saved
+Saved C:\Users\researcher\AppData\Local\Temp\tmpjgeseb48\results\analysis; 1/2 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+Saved C:\Users\researcher\AppData\Local\Temp\tmpcyptto90\events\analysis; 2/3 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+Checkpoint saved; requesting continuation of Slurm task 123_1
+test_changed_parameters_and_corruption_rejected (test_package.PackageTests.test_changed_parameters_and_corruption_rejected) ... ok
+test_checkpoint_resume_matches_uninterrupted_path (test_package.PackageTests.test_checkpoint_resume_matches_uninterrupted_path) ... ok
+test_complete_reuse_and_partial_summary (test_package.PackageTests.test_complete_reuse_and_partial_summary) ... ok
+test_concurrent_path_rejected (test_package.PackageTests.test_concurrent_path_rejected) ... ok
+test_sweep_separates_configurations (test_package.PackageTests.test_sweep_separates_configurations) ... ok
+test_analysis_bounds_and_coordinate_provenance (test_release.ReleaseTests.test_analysis_bounds_and_coordinate_provenance) ... ok
+test_bad_parameters (test_release.ReleaseTests.test_bad_parameters) ... ok
+test_first_event_counts_and_stopping_filter (test_release.ReleaseTests.test_first_event_counts_and_stopping_filter) ... ok
+test_receipt_requires_full_inventory (test_release.ReleaseTests.test_receipt_requires_full_inventory) ... ok
+test_rotated_shape_tensor (test_release.ReleaseTests.test_rotated_shape_tensor) ... ok
+test_slurm_checkpoint_requeues_same_array_task (test_release.ReleaseTests.test_slurm_checkpoint_requeues_same_array_task) ... ok
+test_slurm_resources_and_safe_paths (test_release.ReleaseTests.test_slurm_resources_and_safe_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.024s
+
+OK
+
+COMMAND: ["cpc.py", "run", "examples/cloud6.json", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6"]
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+2: complete; events and coordinates saved
+3: complete; events and coordinates saved
+4: complete; events and coordinates saved
+5: complete; events and coordinates saved
+6: complete; events and coordinates saved
+7: complete; events and coordinates saved
+
+COMMAND: ["cpc.py", "run", "examples/cloud6.json", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6", "--index", "0"]
+0: complete (verified existing output)
+
+COMMAND: ["cpc.py", "summarize", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6"]
+Saved C:\Users\researcher\AppData\Local\Temp\cpc check 5dlpiqpv\cloud6\summary.csv
+8/8 paths complete; unresolved outcomes remain in the bounds.
+
+COMMAND: ["cpc.py", "analyze", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud6", "--geometry"]
+Saved C:\Users\researcher\AppData\Local\Temp\cpc check 5dlpiqpv\cloud6\analysis; 8/8 completed trajectories; missing-outcome bounds retained.
+
+COMMAND: ["cpc.py", "run", "examples/cloud50.json", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\cloud50"]
+0: complete; events and coordinates saved
+
+COMMAND: ["cpc.py", "sweep", "C:\\Users\\researcher\\AppData\\Local\\Temp\\cpc check 5dlpiqpv\\sweep", "examples/cloud6.json", "examples/cloud50.json"]
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+2: complete; events and coordinates saved
+3: complete; events and coordinates saved
+4: complete; events and coordinates saved
+5: complete; events and coordinates saved
+6: complete; events and coordinates saved
+7: complete; events and coordinates saved
+0: complete; events and coordinates saved

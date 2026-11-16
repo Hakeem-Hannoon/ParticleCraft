@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parent / "outputs/example-results"
-MANIFEST_SHA256 = "0e22d5eecb1a3b608c301656682c9daa63368dfd474f57cf58e706ff3d92626e"
+SOURCE = HERE.parent / "data/examples"
+MANIFEST_SHA256 = "401359bb10c321fd45e3c1eea2e3a4848d9a43acd686d3a0551e0607927bc0e5"
 
 
 def prepare(output=None):

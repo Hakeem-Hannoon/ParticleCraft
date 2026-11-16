@@ -18,7 +18,7 @@ def verify_setting(root,name):
     return folders
 def generate(results, output=None):
     root=Path(results).resolve();dest=Path(output).resolve() if output is not None else HERE.parent/'results/figures'
-    supplied=(HERE.parent/'outputs').resolve()
+    supplied=(HERE.parent/'data').resolve()
     if (dest==root or root in dest.parents or dest in root.parents
             or dest==supplied or supplied in dest.parents or dest in supplied.parents):
         raise ValueError('Choose a figure output directory separate from input results and supplied evidence.')

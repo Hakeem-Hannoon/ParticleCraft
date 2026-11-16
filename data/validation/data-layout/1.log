@@ -1,0 +1,47 @@
+test_corrupt_input_does_not_produce_partial_figures (test_make_figures.FigurePreparationTests.test_corrupt_input_does_not_produce_partial_figures) ... ok
+test_output_cannot_overlap_inputs_or_supplied_evidence (test_make_figures.FigurePreparationTests.test_output_cannot_overlap_inputs_or_supplied_evidence) ... ok
+test_separate_output_preserves_every_input (test_make_figures.FigurePreparationTests.test_separate_output_preserves_every_input) ... ok
+test_changed_parameters_and_corruption_rejected (test_package.PackageTests.test_changed_parameters_and_corruption_rejected) ... 0: complete; events and coordinates saved
+ok
+test_checkpoint_resume_matches_uninterrupted_path (test_package.PackageTests.test_checkpoint_resume_matches_uninterrupted_path) ... 0: complete; events and coordinates saved
+ok
+test_complete_reuse_and_partial_summary (test_package.PackageTests.test_complete_reuse_and_partial_summary) ... 0: complete; events and coordinates saved
+0: complete (verified existing output)
+ok
+test_concurrent_path_rejected (test_package.PackageTests.test_concurrent_path_rejected) ... ok
+test_sweep_separates_configurations (test_package.PackageTests.test_sweep_separates_configurations) ... ok
+test_copy_preserves_bytes_and_allows_repeat (test_prepare_sample.PrepareSampleTests.test_copy_preserves_bytes_and_allows_repeat) ... ok
+test_corrupt_source_copies_nothing (test_prepare_sample.PrepareSampleTests.test_corrupt_source_copies_nothing) ... ok
+test_existing_changed_result_is_preserved (test_prepare_sample.PrepareSampleTests.test_existing_changed_result_is_preserved) ... ok
+test_missing_source_copies_nothing (test_prepare_sample.PrepareSampleTests.test_missing_source_copies_nothing) ... ok
+test_modified_manifest_is_rejected (test_prepare_sample.PrepareSampleTests.test_modified_manifest_is_rejected) ... ok
+test_output_manifest_symlink_cannot_overwrite_other_file (test_prepare_sample.PrepareSampleTests.test_output_manifest_symlink_cannot_overwrite_other_file) ... ok
+test_output_symlink_cannot_escape_destination (test_prepare_sample.PrepareSampleTests.test_output_symlink_cannot_escape_destination) ... ok
+test_source_overlap_is_rejected (test_prepare_sample.PrepareSampleTests.test_source_overlap_is_rejected) ... ok
+test_traversal_in_manifest_is_rejected (test_prepare_sample.PrepareSampleTests.test_traversal_in_manifest_is_rejected) ... ok
+test_verify_only_detects_corruption (test_prepare_sample.PrepareSampleTests.test_verify_only_detects_corruption) ... ok
+test_verify_only_preserves_source_and_creates_no_copy (test_prepare_sample.PrepareSampleTests.test_verify_only_preserves_source_and_creates_no_copy) ... ok
+test_analysis_bounds_and_coordinate_provenance (test_release.ReleaseTests.test_analysis_bounds_and_coordinate_provenance) ... Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmpygqqzze_/results/summary.csv
+1/2 paths complete; unresolved outcomes remain in the bounds.
+Verified 2 sample files in /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmp7b9lyf1d/copy
+Verified 2 sample files in /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmp7b9lyf1d/copy
+Verified 2 sample files in /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmp4oarxrsi/source (no files copied)
+0: complete; events and coordinates saved
+ok
+test_bad_parameters (test_release.ReleaseTests.test_bad_parameters) ... ok
+test_first_event_counts_and_stopping_filter (test_release.ReleaseTests.test_first_event_counts_and_stopping_filter) ... Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmptsmuy0gb/results/analysis; 1/2 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+ok
+test_receipt_requires_full_inventory (test_release.ReleaseTests.test_receipt_requires_full_inventory) ... Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmpg7flqeua/events/analysis; 2/3 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+ok
+test_rotated_shape_tensor (test_release.ReleaseTests.test_rotated_shape_tensor) ... ok
+test_slurm_checkpoint_requeues_same_array_task (test_release.ReleaseTests.test_slurm_checkpoint_requeues_same_array_task) ... Checkpoint saved; requesting continuation of Slurm task 123_1
+ok
+test_slurm_resources_and_safe_paths (test_release.ReleaseTests.test_slurm_resources_and_safe_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 2.660s
+
+OK

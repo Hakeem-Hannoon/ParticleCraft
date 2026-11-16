@@ -1,0 +1,92 @@
+
+COMMAND: ["cpc.py", "doctor"]
+Python: 3.14.6 Platform: macOS-27.2.1-arm64-arm-64bit-Mach-O
+GCC: /usr/bin/gcc
+Clang: /usr/bin/clang
+Executable: not built
+Simulation and summary need no Python packages. MATLAB is optional, for figures.
+
+COMMAND: ["cpc.py", "build", "--cc", "gcc"]
+Built <validation-copy>/code/build/particles
+In file included from <validation-copy>/code/src/sde_large.c:6:
+<validation-copy>/code/src/sde20.c:154:6: warning: misleading indentation; statement is not part of the previous 'for' [-Wmisleading-indentation]
+  154 |     }return sqrt(m);
+      |      ^
+<validation-copy>/code/src/sde20.c:150:5: note: previous statement is here
+  150 |     for(i=0;i<n;i++)for(j=i+1;j<n;j++){
+      |     ^
+1 warning generated.
+
+COMMAND: ["-m", "unittest", "-v", "test_package", "test_release"]
+0: complete; events and coordinates saved
+0: complete; events and coordinates saved
+0: complete; events and coordinates saved
+0: complete (verified existing output)
+Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmp7_2rq16g/results/summary.csv
+1/2 paths complete; unresolved outcomes remain in the bounds.
+0: complete; events and coordinates saved
+Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmpocs1auye/results/analysis; 1/2 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+Saved /private/var/folders/zn/nm0309j94vq06f4768x3280c0000gn/T/tmpbd8u7fme/events/analysis; 2/3 completed trajectories; missing-outcome bounds retained.
+0: complete; events and coordinates saved
+Checkpoint saved; requesting continuation of Slurm task 123_1
+test_changed_parameters_and_corruption_rejected (test_package.PackageTests.test_changed_parameters_and_corruption_rejected) ... ok
+test_checkpoint_resume_matches_uninterrupted_path (test_package.PackageTests.test_checkpoint_resume_matches_uninterrupted_path) ... ok
+test_complete_reuse_and_partial_summary (test_package.PackageTests.test_complete_reuse_and_partial_summary) ... ok
+test_concurrent_path_rejected (test_package.PackageTests.test_concurrent_path_rejected) ... ok
+test_sweep_separates_configurations (test_package.PackageTests.test_sweep_separates_configurations) ... ok
+test_analysis_bounds_and_coordinate_provenance (test_release.ReleaseTests.test_analysis_bounds_and_coordinate_provenance) ... ok
+test_bad_parameters (test_release.ReleaseTests.test_bad_parameters) ... ok
+test_first_event_counts_and_stopping_filter (test_release.ReleaseTests.test_first_event_counts_and_stopping_filter) ... ok
+test_receipt_requires_full_inventory (test_release.ReleaseTests.test_receipt_requires_full_inventory) ... ok
+test_rotated_shape_tensor (test_release.ReleaseTests.test_rotated_shape_tensor) ... ok
+test_slurm_checkpoint_requeues_same_array_task (test_release.ReleaseTests.test_slurm_checkpoint_requeues_same_array_task) ... ok
+test_slurm_resources_and_safe_paths (test_release.ReleaseTests.test_slurm_resources_and_safe_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.607s
+
+OK
+
+COMMAND: ["cpc.py", "run", "<validation-copy>/code/examples/cloud6.json", "<temporary-check>/cloud6"]
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+2: complete; events and coordinates saved
+3: complete; events and coordinates saved
+4: complete; events and coordinates saved
+5: complete; events and coordinates saved
+6: complete; events and coordinates saved
+7: complete; events and coordinates saved
+
+COMMAND: ["cpc.py", "run", "<validation-copy>/code/examples/cloud6.json", "<temporary-check>/cloud6", "--index", "0"]
+0: complete (verified existing output)
+
+COMMAND: ["cpc.py", "summarize", "<temporary-check>/cloud6"]
+Saved /private<temporary-check>/cloud6/summary.csv
+8/8 paths complete; unresolved outcomes remain in the bounds.
+
+COMMAND: ["cpc.py", "analyze", "<temporary-check>/cloud6", "--geometry"]
+Saved /private<temporary-check>/cloud6/analysis; 8/8 completed trajectories; missing-outcome bounds retained.
+
+COMMAND: ["cpc.py", "run", "<validation-copy>/code/examples/cloud50.json", "<temporary-check>/cloud50"]
+0: complete; events and coordinates saved
+
+COMMAND: ["cpc.py", "sweep", "<temporary-check>/sweep", "<validation-copy>/code/examples/cloud6.json", "<validation-copy>/code/examples/cloud50.json"]
+0: complete; events and coordinates saved
+1: complete; events and coordinates saved
+2: complete; events and coordinates saved
+3: complete; events and coordinates saved
+4: complete; events and coordinates saved
+5: complete; events and coordinates saved
+6: complete; events and coordinates saved
+7: complete; events and coordinates saved
+0: complete; events and coordinates saved
+
+COMMAND: ["verify_reference.py", "--output", "<temporary-check>/reference"]
+Reference: 128/512 paths
+Reference: 256/512 paths
+Reference: 384/512 paths
+Reference: 512/512 paths
+Mean: 1.13476122; theory: 1.15000000; variance: 0.20468951; theory: 0.21500000
+REFERENCE CHECK PASSED

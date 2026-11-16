@@ -81,4 +81,4 @@ The `cost_primary=1` row in `events.csv` records the trajectory's cumulative int
 
 ## License and validation
 
-The source is distributed under the MIT license included in the root README. The numerical C source and existing portable interface retain version 0.2.0-rc1. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md connects each component to CPC_v04.
+The source is distributed under the MIT license in [LICENSE](../LICENSE). The same notice is included in the root README. The numerical C source and existing portable interface retain version 0.2.0-rc1. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md connects each component to CPC_v04.

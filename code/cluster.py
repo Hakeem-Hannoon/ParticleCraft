@@ -41,7 +41,7 @@ def submit(args):
         raise RuntimeError("Run the slurm command on a Linux machine with Slurm; use run/sweep locally.")
     cfg, _, fingerprint = cpc.configuration(args.config)
     if not cpc.EXE.is_file():
-        raise RuntimeError("Build on this cluster first: python3 cpc.py build")
+        raise RuntimeError("Build on this cluster first: python3 code/cpc.py build")
     if args.minutes < 5 or args.parallel < 1:
         raise ValueError("Use at least 5 minutes per allocation and parallel>=1.")
     if args.index is not None and not 0 <= args.index < cfg["trajectories"]:

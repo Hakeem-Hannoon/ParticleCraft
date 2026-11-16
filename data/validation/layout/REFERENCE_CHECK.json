@@ -1,0 +1,71 @@
+{
+  "release": "0.2.0-rc1",
+  "M": 512,
+  "d": 3,
+  "T": 0.05,
+  "R0": 1.0,
+  "mean": 1.1347612234543127,
+  "exact_mean": 1.15,
+  "variance": 0.20468951436151772,
+  "exact_variance": 0.21500000000000002,
+  "mean_standard_errors": -0.7436453237873029,
+  "variance_standard_errors": -0.6805155206957141,
+  "threshold_standard_errors": 5,
+  "passed": true,
+  "build": {
+    "command": [
+      "/usr/bin/gcc",
+      "-O3",
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "<validation-copy>/code/src/sde_large.c",
+      "-o",
+      "<validation-copy>/code/build/particles",
+      "-lm"
+    ],
+    "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "logical_cpus": 12,
+    "python": "3.14.6",
+    "executable_sha256": "af3a185b6fc31da96642c4d20b33765771252ffbca78652320315dde7e4209a7",
+    "sources": {
+      "checkpoint.h": "dca23d202d2f78084e08edf8cb748cbd684e35f2fbb95b771918e813d7f54265",
+      "coordinates.h": "7a703601dfad8bc2adedccb5b07e028be2d1510652b56315c1614b6532411334",
+      "sde20.c": "9902988aee24cd9caf6cb3f7ef5e253ab3a58a45c5fbf6907ca759177535aac2",
+      "sde_large.c": "86e31b69bd17fa641d94f9eb5d0106b0fc475267b49ae0c08f8d9d1bff116cd4"
+    }
+  },
+  "config": {
+    "parameters": {
+      "n": 2,
+      "d": 3,
+      "kappa": 0,
+      "denominator": 2,
+      "T": 0.05,
+      "a": 1e-08,
+      "b": 100,
+      "hmax": 0.01,
+      "level": 1,
+      "epsilon": 0.01,
+      "c_brown": 0.8,
+      "c_drift": 0.2,
+      "c_stiff": 0.2,
+      "drift_multiplier": 4,
+      "boundary_eta": 0,
+      "boundary_factor": 0.4,
+      "crossing": "endpoint",
+      "interaction": "capped",
+      "method": "heun",
+      "tag_boundaries": "single",
+      "tags": [
+        2
+      ]
+    },
+    "geometry": "pair.txt",
+    "seed": "20261101001",
+    "trajectories": 512,
+    "coordinate_samples": 2
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parameters": {
+    "n": 6,
+    "d": 3,
+    "kappa": 5.6,
+    "denominator": 6,
+    "T": 2,
+    "a": 0.05,
+    "b": 4.0,
+    "hmax": 0.02,
+    "level": 2,
+    "epsilon": 0.01,
+    "c_brown": 0.8,
+    "c_drift": 0.2,
+    "c_stiff": 0.2,
+    "drift_multiplier": 4,
+    "boundary_eta": 0.25,
+    "boundary_factor": 0.4,
+    "crossing": "shift",
+    "interaction": "capped",
+    "method": "heun",
+    "tag_boundaries": "scaled",
+    "tags": [
+      4,
+      6
+    ]
+  },
+  "geometry": "cloud6.txt",
+  "seed": "20261020001",
+  "trajectories": 1,
+  "coordinate_samples": 64
+}

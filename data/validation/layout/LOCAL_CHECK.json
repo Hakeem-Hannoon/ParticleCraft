@@ -1,0 +1,108 @@
+{
+  "release": "0.2.0-rc1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "checks": [
+    {
+      "command": [
+        "cpc.py",
+        "doctor"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.10252704098820686
+    },
+    {
+      "command": [
+        "cpc.py",
+        "build",
+        "--cc",
+        "gcc"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.7634771250013728
+    },
+    {
+      "command": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_package",
+        "test_release"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.7450622500036843
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "<validation-copy>/code/examples/cloud6.json",
+        "<temporary-check>/cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.1591404580103699
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "<validation-copy>/code/examples/cloud6.json",
+        "<temporary-check>/cloud6",
+        "--index",
+        "0"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.11341137500130571
+    },
+    {
+      "command": [
+        "cpc.py",
+        "summarize",
+        "<temporary-check>/cloud6"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.12249137499020435
+    },
+    {
+      "command": [
+        "cpc.py",
+        "analyze",
+        "<temporary-check>/cloud6",
+        "--geometry"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.1877621659950819
+    },
+    {
+      "command": [
+        "cpc.py",
+        "run",
+        "<validation-copy>/code/examples/cloud50.json",
+        "<temporary-check>/cloud50"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.8795428749872372
+    },
+    {
+      "command": [
+        "cpc.py",
+        "sweep",
+        "<temporary-check>/sweep",
+        "<validation-copy>/code/examples/cloud6.json",
+        "<validation-copy>/code/examples/cloud50.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.8230836250004359
+    },
+    {
+      "command": [
+        "verify_reference.py",
+        "--output",
+        "<temporary-check>/reference"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.9470883749891073
+    }
+  ],
+  "passed": true
+}

@@ -19,14 +19,13 @@ Figure 17 is a TikZ execution diagram in the accompanying manuscript. It has no 
 
 Use Python 3.10 or newer, with only its standard library. Fresh simulations require GCC with C99 support. Plots require MATLAB; the documented tests used R2025b. Tested compilers are GCC 8.3 on Windows, 13.3 on Ubuntu 24.04, and 12.3.1 on Fir. See [validation](VALIDATION.md) for the exact tested scope.
 
-From the repository root, verify the supplied files and then enter the program directory:
+From the repository root, verify the supplied files:
 
 ```bash
 python3 code/verify_release.py
-cd code
 ```
 
-All Python commands below run from `code/`. On Windows use `python` instead of `python3`. The [run guide](RUN_GUIDE.md#requirements) covers prerequisite detection and a compiler outside PATH.
+All Python commands below run from the repository root. On Windows use `python` instead of `python3`. The [run guide](RUN_GUIDE.md#requirements) covers prerequisite detection and a compiler outside PATH.
 
 ## 1. Plot supplied observations
 
@@ -44,13 +43,13 @@ This creates `acceptance_first_passage.pdf/.png`, `acceptance_geometry.pdf/.png`
 
 ## 2. Verify and plot the supplied Fir sample
 
-The supplied files are already available in [`outputs/example-results/`](../outputs/example-results/). Verification reads these supplied files in place. Figure scripts are written separately under `results/figures/`; no sample working copy is needed.
+The supplied files are already available in [`data/examples/`](../data/examples/). Verification reads these supplied files in place. Figure scripts are written separately under `results/figures/`; no sample working copy is needed.
 
 A compiler is not needed for this route:
 
 ```bash
-python3 prepare_sample.py --verify-only
-python3 make_figures.py ../outputs/example-results/results --output ../results/figures
+python3 code/prepare_sample.py --verify-only
+python3 code/make_figures.py data/examples --output results/figures
 ```
 
 Expected messages are `Verified 7732 sample files` and `Verified all 769 paths.` The sample contains 771 completion records: 769 scientific paths and two additional checkpoint-test copies.
@@ -60,25 +59,25 @@ In MATLAB, change to repository-root `results/figures/` and run `make_first_pass
 ## 3. Recompute the Section 5 examples
 
 ```bash
-python3 check_installation.py --reference
-python3 run_paper_examples.py
+python3 code/check_installation.py --reference
+python3 code/run_paper_examples.py
 ```
 
-The checker builds the solver, runs 12 regression tests and short examples, and checks exact spread moments using 512 Brownian-pair paths. It must finish with `ALL LOCAL CHECKS PASSED`; reports are saved in repository-root `results/validation/`. The reference check uses explicit five-standard-error limits. Historical reports remain in `outputs/validation/package/historical/`.
+The checker builds the solver, runs 12 regression tests and short examples, and checks exact spread moments using 512 Brownian-pair paths. It must finish with `ALL LOCAL CHECKS PASSED`; reports are saved in repository-root `results/validation/`. The reference check uses explicit five-standard-error limits. Historical reports remain in `data/validation/package/historical/`.
 
 The example runner computes 256 paths at each attraction strength 0, 4 and 6, plus one six-particle geometry path. It produces results in repository-root `results/paper/`, summaries, analysis tables, and two MATLAB scripts, ending with `Verified all 769 paths.` In MATLAB, change to repository-root `results/paper_figures/` and run `make_first_passage` and `make_geometry`.
 
-To build without running the installation tests, use `python3 cpc.py build` before the example runner. The [run guide](RUN_GUIDE.md) also provides single-trajectory commands, Slurm submission, restart handling and result transfer. An empty queue does not establish successful completion; inspect logs and verify all intended paths before interpreting results.
+To build without running the installation tests, use `python3 code/cpc.py build` before the example runner. The [run guide](RUN_GUIDE.md) also provides single-trajectory commands, Slurm submission, restart handling and result transfer. An empty queue does not establish successful completion; inspect logs and verify all intended paths before interpreting results.
 
 See [VALIDATION.md](VALIDATION.md) for validation and resource information, and [REPOSITORY.md](REPOSITORY.md) for version and release information.
 
-The sample-preparation integrity tests run independently of the compiler with `python3 -m unittest -v test_prepare_sample test_make_figures` from `code/`.
+After building the solver, run all 26 regression and integrity tests from the repository root with `python3 -m unittest discover -s code -p 'test_*.py' -v`.
 
 ## Generated files and optional copying
 
 All paths in this paragraph are relative to the repository root. Fresh simulations default to `results/paper/`, their generated scripts to the sibling `results/paper_figures/`, and supplied-data figure preparation to `results/figures/`. The checker writes reports to `results/validation/`; `--report-dir DIR` changes that destination. Standalone reference paths default to `results/reference/`. `results/` is ignored by Git.
 
-`prepare_sample.py` defaults to verification only. Use `--output ../results/sample` from `code/` only when an editable sample copy is needed. `--verify-only` and `--output` are mutually exclusive. `make_figures.py RESULTS --output DIR` requires a destination separate from the input results and supplied `outputs/` evidence. Run MATLAB from the generated script directory so its files also stay there.
+`prepare_sample.py` defaults to verification only. Use `--output results/sample` from the repository root only when an editable sample copy is needed. `--verify-only` and `--output` are mutually exclusive. `make_figures.py RESULTS --output DIR` requires a destination separate from the input results and supplied `data/` evidence. Run MATLAB from the generated script directory so its files also stay there.
 
 ## Assess agreement
 
@@ -91,27 +90,27 @@ For the supplied Fir observations, final inward fractions are **27/256, 141/256 
 
 ## Record a reproducible run
 
-Retain the exact repository commit or release tag, the corresponding paper version, input JSON files and geometry, seeds and trajectory indices, `build/BUILD.json`, completed-result receipts, analysis provenance and generated `FIGURE_INPUTS.json`. Preserve the directory structure when copying results. Use a new output directory after changing inputs or rebuilding; retain seed/index pairs for deliberately matched refinement comparisons.
+Retain the exact repository commit or release tag, the corresponding paper version, input JSON files and geometry, seeds and trajectory indices, `code/build/BUILD.json`, completed-result receipts, analysis provenance and generated `FIGURE_INPUTS.json`. Preserve the directory structure when copying results. Use a new output directory after changing inputs or rebuilding; retain seed/index pairs for deliberately matched refinement comparisons.
 
 The [script reference](SCRIPTS.md) explains these files. The [algorithm walkthrough](ALGORITHM.md) restores the mathematical explanation, with controls in [DETAILS.md](DETAILS.md).
 
 ## Shared example inputs
 
-`outputs/example-results/inputs/` is the single location for runnable example configurations and starting coordinates. The original Fir input files remain byte-for-byte unchanged. The short installation configurations `cloud6.json`, `cloud50.json`, and the 50-particle coordinates were added from the Program Library. The six-particle installation configuration now references the existing identical `cloud6.txt` coordinates. Seeds, numerical controls and configuration identities are unchanged.
+`code/examples/` contains the runnable example configurations and starting coordinates. The installation checker, reference check, paper-example runner and figure generator use this directory through `cpc.INPUTS`. The files retain their existing bytes, seeds, numerical controls and configuration identities. Copies under `data/examples/inputs/` are retained solely as recorded-run evidence; they are not the working input directory.
 
-The distributed `DOWNLOAD_MANIFEST.json` covers 7,732 sample files, including the original recorded-run inputs. It differs from the original archive's manifest: account/path sanitization changed metadata and the associated checksums. Scientific observations and recorded inputs remain unchanged. The package manifest also covers the three added installation files. `prepare_sample.py --output DIR` copies the distributed manifest-listed sample; use the canonical input directory for the installation examples. See [provenance and sanitization](VALIDATION.md#provenance-and-sanitization) for the comparison scope.
+The distributed `DOWNLOAD_MANIFEST.json` covers 7,732 sample files, including the original recorded-run inputs. It differs from the original archive's manifest: account/path sanitization changed metadata and the associated checksums. Scientific observations and recorded inputs remain unchanged. The sample manifest paths have been updated for the flattened `data/examples/` layout; per-file checksums are unchanged. The package manifest also covers the three added installation files. `prepare_sample.py --output DIR` copies the distributed manifest-listed sample; use the canonical input directory for the installation examples. See [provenance and sanitization](VALIDATION.md#provenance-and-sanitization) for the comparison scope.
 
-## Using the CPC_v04 manuscript instructions
+## Working directory and manuscript commands
 
-Section 5 of the draft describes the original directory layout. For this distribution, run Python commands from `code/` and use these replacements:
+Run every Python command from the repository root. Scripts are under `code/`, runnable inputs under `code/examples/`, supplied observations under `data/examples/`, and generated results under `results/`.
 
-| Draft path or command | Current equivalent |
-| --- | --- |
-| `examples/cloud6.json`, `examples/cloud50.json` | `../outputs/example-results/inputs/cloud6.json`, `../outputs/example-results/inputs/cloud50.json` |
-| `results/cloud6` in run, summarize, analyze or Slurm commands | `../results/cloud6` |
-| `unpack_sample.py --output sample` | `prepare_sample.py --verify-only` |
-| `make_figures.py sample/results` | `make_figures.py ../outputs/example-results/results --output ../results/figures` |
-| `examples/paper/` | `../outputs/example-results/inputs/` |
-| Fresh-run MATLAB directory `results/paper/figures` | Repository-root `results/paper_figures/` |
+For example:
 
-The numerical examples and figure references are unchanged.
+```bash
+python3 code/cpc.py build
+python3 code/cpc.py run code/examples/cloud6.json results/cloud6
+python3 code/cpc.py summarize results/cloud6
+python3 code/cpc.py analyze results/cloud6 --geometry
+```
+
+The updated Section 5 uses these same paths. Older draft commands such as `python cpc.py ...` assumed a working directory inside the source package; use the root-relative commands above for this distribution.

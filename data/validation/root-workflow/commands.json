@@ -1,0 +1,84 @@
+[
+  {
+    "command": [
+      "python3",
+      "code/cpc.py",
+      "doctor"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/check_installation.py",
+      "--reference"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/cpc.py",
+      "run",
+      "code/examples/cloud6.json",
+      "results/cloud6"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/cpc.py",
+      "summarize",
+      "results/cloud6"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/cpc.py",
+      "analyze",
+      "results/cloud6",
+      "--geometry"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "code",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/prepare_sample.py",
+      "--verify-only"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/make_figures.py",
+      "outputs/example-results/results"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "code/run_paper_examples.py"
+    ],
+    "exit_code": 0
+  }
+]
