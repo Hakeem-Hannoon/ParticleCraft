@@ -1,5 +1,5 @@
 # Preserve distributed research files, including mixed line endings.
 /code/** -text
-/outputs/** -text
+/data/** -text
 /docs/** -text
 /LICENSE -text
