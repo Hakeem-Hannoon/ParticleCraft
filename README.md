@@ -44,7 +44,7 @@ python3 code/make_figures.py data/examples --output results/figures
 python3 code/run_paper_examples.py
 ```
 
-From the repository root, open `results/figures/` in MATLAB for supplied observations, or `results/paper_figures/` for fresh simulations. Run `make_first_passage` and `make_geometry` to create the probability and geometry panels of Figure 18. The two scripts in `code/matlab/` can also run directly with their embedded observations.
+From the repository root, open `results/figures/` in MATLAB for supplied observations, or `results/paper_figures/` for fresh simulations. Run `make_first_passage` and `make_geometry` to recreate the first-passage probability and subset geometry panels of Figure 17 (“Reproducible examples”). The two scripts in `code/matlab/` can also run directly with their embedded observations.
 
 These commands reproduce the small Section 5 examples. The larger Sections 3–4 experiments require separate paper materials. See [reproducibility instructions](docs/REPRODUCIBILITY.md) for expected results, [validation and resource information](docs/VALIDATION.md) for time and storage, and the [paper-to-code map](docs/PAPER_MAP.md) for equation and figure references.
 
