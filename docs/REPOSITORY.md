@@ -1,6 +1,6 @@
 # Maintenance and releases
 
-ParticleCraft accompanies **ParticleCraft: An Adaptive Algorithm for Brownian Particle Systems with Singular Attraction**. The solver version is **0.2.0-rc2**. The paper examples accompany **CPC_v06f**.
+ParticleCraft accompanies **ParticleCraft: An Adaptive Algorithm for Brownian Particle Systems with Singular Attraction**. The solver version is **0.2.0-rc1**. The paper examples accompany **CPC_v06f**.
 
 ## Package contents
 

@@ -1,16 +1,16 @@
 {
-  "version": "0.2.0-rc2",
+  "version": "0.2.0-rc1",
   "examples": "CPC_v06f",
   "sha256": {
     ".gitattributes": "fdd172c5b783f355f9b9f54fab0bb39d2156f3ff3fe5a5fe347e407fbe6cec69",
     ".github/workflows/validate.yml": "bb2d771c4c0e97a3157309c1384983b82fbe74f4cca855b458065616269e0318",
     ".gitignore": "5caed91b5a2d4d5cf906392ee460f1a48bf3e80bce352c0405960082ca6ac9d6",
     "LICENSE": "39f3f0e7e5edbd52636d7140a6ca2cd44246eb200e10a79815f5e33a492ce61e",
-    "README.md": "e4134592e1335646a5eff60f5d5eb5fca98da8772775a351dc721776a92ec86f",
+    "README.md": "8b088f3513c4d834cfa300e97ad1d1d3ef53370df085d7f508d40efb76b381b3",
     "code/analysis.py": "98e27390f75783f45da4820244e9a3fc4d4d30f57c28aea40d34082ab86ea7d2",
     "code/check_installation.py": "88cd8a01ac48de5a301aa5ba562f21645f5eddfe6704e9990b31d723cbb42041",
     "code/cluster.py": "6fb067893aa83be3cc54a10f47b16d074de1aed1929172725cadaacd194bfbda",
-    "code/cpc.py": "1767bdf10ccdb021126dc3e99f294c9a677b7a3431938c713e3550f96d5c4d58",
+    "code/cpc.py": "bcaa58008a46e6251db83ef14716c728435453707e42695f7c06770d87e395b6",
     "code/examples/cloud50.json": "c776fc4a766e73fbe386c0581fc8d3f392710d0395e0bbf4a600865778f2d398",
     "code/examples/cloud6.json": "79ca0b2732b48994ea5ffe88d67b5f31f595614cf38516c6d89d399fab104d80",
     "code/examples/cloud6.txt": "5c57b47860e6e78e650907038d82d7a8a53fbfa622a1692d10390777df928357",
@@ -7846,13 +7846,13 @@
     "data/validation/root-workflow/commands.json": "e9204ea9c3839a1b49edc369e7eaae272c8765a3ac63186da5db7ba0b4d12466",
     "docs/ALGORITHM.md": "e5f897f8835d2cedefd530521b56f6569b7e05a965346dd37e8c0e90e7897a6c",
     "docs/ANALYSIS.md": "4acf01b083f8d23cb14933947688191dcd19aeeeadac0530b0441abc9f79226f",
-    "docs/DETAILS.md": "c1bd3c032d64500a8a16fb9ce35476ca0b8a215b9028c0de576bf3a476096490",
-    "docs/PAPER_MAP.md": "cf3f3f2a90c482e8b952bb3c3a01359fb472dd088a57be003eb833d92b029bc3",
-    "docs/REPOSITORY.md": "bd7970d7b06c63c68e5d741e042533c062b34d36b457ae8ece172790bcef945d",
-    "docs/REPRODUCIBILITY.md": "cec185aa010e32c089340ebaf191f4a79b5ac7eb6b2b400036899f05bb88913e",
+    "docs/DETAILS.md": "1abbe483166765654359afcf23bba23ddc343714e18d4f1338369c09c99b791e",
+    "docs/PAPER_MAP.md": "c809979e48ef5df0b736561c9da564adfb62cd4890afd4341e5d42e2d2efe7b9",
+    "docs/REPOSITORY.md": "510e891f51322711e83f0f0ee87c05d2663db78e1e6aa30ed2cd3e74d3c9fbd6",
+    "docs/REPRODUCIBILITY.md": "cae0da7e18e7c901653f985c6d91f4e730dcd8d5d0cb67af97afcad28c8fba8c",
     "docs/RUN_GUIDE.md": "f7761a517e2fc8574661324c25f2bc0ba0f6454de04cda60c9c160adcde758f3",
     "docs/SCRIPTS.md": "522eee75756236e1da8dc3c2121ef22b6e93d897f12090d856693adbc10a06d1",
-    "docs/SOURCE_IDENTITY.json": "2684e3160da1d915a8408a348265e6572f878c13aab4c7d53c0955eb96af29e1",
-    "docs/VALIDATION.md": "249548685caa66d8c5ed6b53727b10e6692a86acf3ce59c452e9b76bfb3931ab"
+    "docs/SOURCE_IDENTITY.json": "9aa73d22333edf05685ae88d5de1b85adb8aa7d08b96bd51a9faef7a3c543a36",
+    "docs/VALIDATION.md": "6c10a89cb4d6fbb70ee3b845af98ec23062c9adf6ee79004e623c9944608c2c8"
   }
 }

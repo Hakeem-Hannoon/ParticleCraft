@@ -82,4 +82,4 @@ The `cost_primary=1` row in `events.csv` records the trajectory's cumulative int
 
 ## License and validation
 
-The source is distributed under the MIT license in [LICENSE](../LICENSE). The same notice is included in the root README. The corrected solver and interface are version 0.2.0-rc2. Tagged output reports a minimum accepted step of zero when the trajectory takes zero steps. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md maps the historical paper references.
+The source is distributed under the MIT license in [LICENSE](../LICENSE). The same notice is included in the root README. The solver and interface are version 0.2.0-rc1. Tagged output reports a minimum accepted step of zero when the trajectory takes zero steps. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md maps the historical paper references.

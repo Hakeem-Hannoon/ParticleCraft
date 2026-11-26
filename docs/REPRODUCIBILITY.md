@@ -1,6 +1,6 @@
 # Reproducing the supplied research results
 
-This package accompanies the separately supplied paper. The solver is version **0.2.0-rc2**, with the **CPC_v06f** examples. The manuscript source is maintained separately.
+This package accompanies the separately supplied paper. The solver is version **0.2.0-rc1**, with the **CPC_v06f** examples. The manuscript source is maintained separately.
 
 ## Choose a reproduction route
 

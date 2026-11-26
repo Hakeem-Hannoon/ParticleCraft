@@ -1,6 +1,6 @@
 # Source and paper examples
 
-In CPC_v06f the portable examples are Figure 17, “Reproducible examples”, and the execution diagram is Figure 16. The probability and geometry commands are in Section 5.2 and the Fir test is in Section 5.3. Release rc2 reproduces the rc1 paper streams through the explicit `rng` setting.
+In CPC_v06f the portable examples are Figure 17, “Reproducible examples”, and the execution diagram is Figure 16. The probability and geometry commands are in Section 5.2 and the Fir test is in Section 5.3. The release reproduces the paper streams through the explicit `rng` setting.
 
 ## Historical CPC_v04 cross-reference
 

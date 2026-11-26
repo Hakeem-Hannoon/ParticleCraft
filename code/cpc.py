@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "0.2.0-rc2"
+VERSION = "0.2.0-rc1"
 
 HERE = Path(__file__).resolve().parent
 INPUTS = HERE / "examples"
