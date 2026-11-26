@@ -25,6 +25,7 @@
     ]
   },
   "geometry": "pair.txt",
+  "rng": "rc1",
   "seed": "20261102006",
   "trajectories": 256,
   "coordinate_samples": 8

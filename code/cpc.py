@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-VERSION = "0.2.0-rc1"
+VERSION = "0.2.0-rc2"
 
 HERE = Path(__file__).resolve().parent
 INPUTS = HERE / "examples"
@@ -92,7 +92,10 @@ def build(cc):
 def configuration(path):
     path = Path(path).resolve()
     cfg = load(path)
-    if set(cfg) != {"parameters", "geometry", "seed", "trajectories", "coordinate_samples"}:
+    cfg.setdefault("rng", "threefry4x64-20")
+    if cfg["rng"] not in ("threefry4x64-20", "rc1"):
+        raise ValueError("rng must be threefry4x64-20 or rc1.")
+    if set(cfg) - {"rng"} != {"parameters", "geometry", "seed", "trajectories", "coordinate_samples"}:
         raise ValueError("Example JSON needs parameters, geometry, seed, trajectories, coordinate_samples.")
     if set(cfg["parameters"]) - ALLOWED:
         raise ValueError("Unknown parameter: " + str(set(cfg["parameters"]) - ALLOWED))
@@ -119,15 +122,17 @@ def configuration(path):
         if type(value) not in (int, float) or not math.isfinite(value):
             raise ValueError(f"{name} must be a finite number.")
     for name in ("T", "hmax", "epsilon", "c_brown", "c_drift", "c_stiff",
-                 "drift_multiplier", "boundary_factor"):
+                 "drift_multiplier"):
         if p[name] <= 0:
             raise ValueError(f"{name} must be positive.")
-    if p["kappa"] < 0 or not 0 < p["a"] < 1 < p["b"]:
-        raise ValueError("Require kappa>=0 and 0<a<1<b (the engine's reference spread is 1).")
+    if p["kappa"] < 0 or not 0 < p["a"] < p["b"]:
+        raise ValueError("Require kappa>=0 and 0<a<b.")
     if type(p["level"]) is not int or not 0 <= p["level"] <= 40:
         raise ValueError("level must be an integer from 0 through 40.")
     if type(p["denominator"]) is not int or p["denominator"] < 1:
         raise ValueError("denominator must be a positive integer.")
+    if p["boundary_factor"] < 0:
+        raise ValueError("boundary_factor must be nonnegative.")
     if not 0 <= p["boundary_eta"] <= 1:
         raise ValueError("boundary_eta must be between 0 and 1.")
     if p["crossing"] not in ("endpoint", "shift"):
@@ -146,6 +151,8 @@ def configuration(path):
     if len(coordinates) != p["n"] * p["d"] or not all(math.isfinite(x) for x in coordinates):
         raise ValueError("Geometry must contain exactly N*d finite coordinates.")
     identity = {**cfg, "geometry": sha(geometry)}
+    if cfg["rng"] == "rc1":
+        del identity["rng"]  # Historical receipts predate the explicit stream selector.
     fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return cfg, geometry, fingerprint
 
@@ -177,16 +184,36 @@ def run_one(config_path, out, index, slice_seconds, max_slices, retries):
         if (folder / "IDENTITY.json").exists():
             if load(folder / "IDENTITY.json") != identity:
                 raise ValueError("Parameters or executable changed. Use a new output folder.")
-        else:
-            write_json(folder / "IDENTITY.json", identity)
-            write_json(folder / "CONFIG.json", cfg)
-            shutil.copyfile(geometry, folder / "geometry.txt")
-            shutil.copyfile(EXE.parent / "BUILD.json", folder / "BUILD.json")
+        elif (folder / "COMPLETE.json").exists() or any(folder.glob("path_*.bin")):
+            raise ValueError("Missing identity for an existing trajectory.")
         if (folder / "COMPLETE.json").exists():
             verify_complete(folder)
             print(f"{index}: complete (verified existing output)", flush=True)
             return 0
+        inputs = (folder / "CONFIG.json", folder / "geometry.txt", folder / "BUILD.json")
+        repairing = (folder / "IDENTITY.json").exists() and (
+            not all(p.is_file() for p in inputs)
+            or sha(inputs[1]) != sha(geometry) or sha(inputs[2]) != sha(EXE.parent / "BUILD.json")
+        )
+        if repairing or not (folder / "IDENTITY.json").exists():
+            if repairing and not inputs[1].is_file():
+                # Old wrappers retried the engine with a missing geometry file (exit 2).
+                attempts = folder / "ATTEMPTS.json"
+                if attempts.exists() and not any(folder.glob("path_*.bin")):
+                    history = load(attempts)
+                    for attempt in history:
+                        if attempt["exit_code"] == 2:
+                            attempt["incomplete_setup"] = True
+                    write_json(attempts, history)
+            write_json(inputs[0], cfg)
+            for source, dest in ((geometry, inputs[1]), (EXE.parent / "BUILD.json", inputs[2])):
+                temp = dest.with_suffix(".tmp")
+                shutil.copyfile(source, temp)
+                os.replace(temp, dest)
+            write_json(folder / "IDENTITY.json", identity)
         command = [str(EXE)]
+        if cfg["rng"] == "rc1":
+            command.append("--rc1-stream")
         for key, value in cfg["parameters"].items():
             if key == "tags":
                 value = ",".join(map(str, value))
@@ -203,7 +230,7 @@ def run_one(config_path, out, index, slice_seconds, max_slices, retries):
         # Retry budget persists across repeated invocations and Slurm continuations.
         history_path = folder / "ATTEMPTS.json"
         history = load(history_path) if history_path.exists() else []
-        failures = sum(x["exit_code"] not in (0, 75) for x in history)
+        failures = sum(x["exit_code"] not in (0, 75) and not x.get("incomplete_setup") for x in history)
         if failures > retries:
             raise RuntimeError(f"{folder}: retry limit reached; inspect run.log.")
         for _ in range(max_slices):

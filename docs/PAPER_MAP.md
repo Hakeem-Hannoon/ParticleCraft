@@ -1,6 +1,10 @@
-# Source and examples mapped to CPC_v04
+# Source and paper examples
 
-All section, equation, figure and table numbers below refer to **CPC_v04**. The source files implement the solver described in Section 2. The supplied input files reproduce the short installation examples and Figure 18 in Section 5. The larger statistical ensembles in Sections 3 and 4 use separate input designs and results.
+In CPC_v06f the portable examples are Figure 17, “Reproducible examples”, and the execution diagram is Figure 16. The probability and geometry commands are in Section 5.2 and the Fir test is in Section 5.3. Release rc2 reproduces the rc1 paper streams through the explicit `rng` setting.
+
+## Historical CPC_v04 cross-reference
+
+All section, equation, figure and table numbers in the historical mapping below refer to **CPC_v04**. The source files implement the solver described in Section 2. The supplied input files reproduce the short installation examples and Figure 18 in Section 5. The larger statistical ensembles in Sections 3 and 4 use separate input designs and results.
 
 ## Numerical implementation
 

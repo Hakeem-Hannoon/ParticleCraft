@@ -65,7 +65,7 @@ static int close_parse(CloseConfig*c,int argc,char**argv){
             else {c->multiplier=strtod(v,&end);if(*end||end==v||!isfinite(c->multiplier)||c->multiplier<=0){free(args);return 0;}}
         }else args[count++]=argv[i];
     }
-    parsed=parse(&c->c,count,args);free(args);if(parsed!=1)return 0;
+    parsed=parse(&c->c,count,args,1);free(args);if(parsed!=1)return 0;
     if(singular(&c->c)||strcmp(c->c.observe,"exit")||c->c.scalar_control||c->c.benchmark_seconds>0||
        (strcmp(c->c.method,"heun")&&strcmp(c->c.method,"pair_strang"))||
        (c->drift_off&&strcmp(c->c.method,"pair_strang"))||!c->geometry[0]||!tagtext[0])return 0;
@@ -98,9 +98,13 @@ static double close_boundary_step(const CloseConfig*c,const Config*t,double R){
     return ldexp(c->boundary_eta*c->boundary_eta*(t->a+distance*distance),-t->level);
 }
 static int close_event(const Config*c,double R,double h,char*cause){
-    double lo,hi;if(!crossing_limits(c,h,&lo,&hi))return -1;
-    if(R<=lo*lo){strcpy(cause,!strcmp(c->crossing,"shift")?"shifted_inner":"inner");return 1;}
-    if(R>=hi*hi){strcpy(cause,!strcmp(c->crossing,"shift")?"shifted_outer":"outer");return 1;}
+    double lo=c->a,hi=c->b;
+    if(!strcmp(c->crossing,"shift") && c->boundary_factor>0){
+        if(!crossing_limits(c,h,&lo,&hi))return -1;
+        R=sqrt(R);
+    }
+    if(R<=lo){strcpy(cause,!strcmp(c->crossing,"shift")?"shifted_inner":"inner");return 1;}
+    if(R>=hi){strcpy(cause,!strcmp(c->crossing,"shift")?"shifted_outer":"outer");return 1;}
     return 0;
 }
 static int all_tags_done(const CloseConfig*c,const CloseResult*r){int j;for(j=0;j<c->count;j++)if(!r->tag[j].done)return 0;return 1;}
@@ -118,7 +122,7 @@ static void close_simulate(const CloseConfig*c,uint64_t id,CloseResult*r){
     x=(double*)malloc(D*sizeof(double));y=(double*)malloc(D*sizeof(double));
     b=(double*)malloc(D*sizeof(double));b2=(double*)malloc(D*sizeof(double));
     rows=(double*)malloc((size_t)q->n*sizeof(double));mean=(double*)malloc((size_t)q->d*sizeof(double));
-    if(!x||!y||!b||!b2||!rows||!mean||!brown_init(&w,(int)D,q->seed,id))goto finish;
+    if(!x||!y||!b||!b2||!rows||!mean||!brown_init(&w,(int)D,q->seed,id,q->rc1_stream))goto finish;
     memcpy(x,c->initial,D*sizeof(double));initialized=1;
     for(j=0;j<c->count;j++){
         Config t=tag_config(c,j);TagResult*z=&r->tag[j];z->R=z->R0=spread(x,t.k,t.d,mean);
@@ -157,7 +161,17 @@ static void close_simulate(const CloseConfig*c,uint64_t id,CloseResult*r){
         if(!(hsafe>0)||!isfinite(hsafe))break;
         if(!w.valid)brown_root(&w,fmin(q->T,(double)w.root*q->hmax),fmin(q->T,((double)w.root+1)*q->hmax));
         if(!brown_refine(&w,hsafe)){strcpy(r->path.cause,"refinement_limit");break;}h=w.duration;
-        if(!(r->path.t+h>r->path.t)){strcpy(r->path.cause,"time_resolution_limit");break;}
+        if(!strcmp(q->crossing,"shift")){
+            for(j=0;j<c->count;j++)if(!r->tag[j].done){
+                Config t=tag_config(c,j);double lo,hi;
+                while(!crossing_limits(&t,h,&lo,&hi)){
+                    if(h/2==0||!brown_refine(&w,h/2)){strcpy(r->path.cause,"refinement_limit");goto finish;}
+                    h=w.duration;
+                }
+            }
+        }
+        double end=w.top ? r->path.t+h : w.root_end;
+        if(!(end>r->path.t)){strcpy(r->path.cause,"time_resolution_limit");break;}
         if(!strcmp(q->crossing,"shift")){
             for(j=0;j<c->count;j++)if(!r->tag[j].done){Config t=tag_config(c,j);TagResult*z=&r->tag[j];
                 int hit=close_event(&t,z->R,h,z->cause);if(hit<0){invalid=1;break;}if(hit){z->done=1;z->t=r->path.t;}}
@@ -176,7 +190,7 @@ static void close_simulate(const CloseConfig*c,uint64_t id,CloseResult*r){
             for(i=0;i<(int)D;i++)y[i]=x[i]+.5*h*(b[i]+b2[i])+(q->no_noise?0:sqrt(2.)*w.inc[i]);
         }
         if(!forces(q,y,b2,rows,&ellnew,&Lnew,&r->path))break;
-        r->path.steps++;r->path.t+=h;r->path.minstep=fmin(r->path.minstep,h);r->path.maxstep=fmax(r->path.maxstep,h);
+        r->path.steps++;r->path.t=end;r->path.minstep=fmin(r->path.minstep,h);r->path.maxstep=fmax(r->path.maxstep,h);
         r->path.minpair=fmin(r->path.minpair,ellnew);
         for(j=0;j<c->count;j++){
             Config t=tag_config(c,j);TagResult*z=&r->tag[j];double Rnew=spread(y,t.k,t.d,mean);
@@ -192,11 +206,12 @@ static void close_simulate(const CloseConfig*c,uint64_t id,CloseResult*r){
                 if(Rnew<=t.a||Rnew>=t.b){z->coarse_done[m]=1;z->coarse_t[m]=r->path.t;z->coarse_R[m]=Rnew;strcpy(z->coarse_cause[m],Rnew<=t.a?"inner":"outer");}}
         }
         {double*tmp=x;x=y;y=tmp;tmp=b;b=b2;b2=tmp;}ell=ellnew;L=Lnew;
-        brown_advance(&w);if(!w.valid)r->path.t=w.root_end;
+        brown_advance(&w);
         if(obs_samples)obs_update(c,r,x,obs_samples);
         if(invalid)break;
     }
 finish:
+    if(!r->path.steps)r->path.minstep=0;
     if(obs_samples&&initialized){obs_update(c,r,x,obs_samples);obs_emit(c,r,x,"terminal",q->n,r->path.t);obs_sync();}
     if(initialized){closest_pair(x,q->n,q->d,&r->path);r->path.Rend=spread(x,q->n,q->d,mean);}
     for(j=0;j<c->count;j++){
@@ -251,8 +266,8 @@ int main(int argc,char**argv){
     i=fclose(f);
     if(!i){char metadata[1100];FILE*mf;snprintf(metadata,sizeof(metadata),"%s.meta.json",c.c.out);mf=fopen(metadata,"w");
         if(!mf)i=1;else{
-            fprintf(mf,"{\"schema_version\":1,\"ntraj\":%d,\"tag_count\":%d,\"tag_row_count\":%d,\"seed\":%llu,\"start\":%llu,\"n\":%d,\"d\":%d,\"kappa\":%.17g,\"denominator\":%d,\"T\":%.17g,\"a\":%.17g,\"b\":%.17g,\"method\":\"%s\",\"level\":%d,\"interaction\":\"%s\",\"epsilon\":%.17g,\"tag_boundaries\":\"%s\",\"run_cpu_seconds\":%.17g,\"run_wall_seconds\":%.17g,\"requested_threads\":%d,\"hmax\":%.17g,\"c_brown\":%.17g,\"c_drift\":%.17g,\"c_stiff\":%.17g,\"explicit_caps_off\":%d,\"drift_multiplier\":%.17g,\"crossing\":\"%s\",\"boundary_factor\":%.17g,\"refine_factor\":%d,\"step_budget_base\":%llu,\"max_steps_allowed\":%llu,\"guard_enabled\":0,\"lookahead_stop\":0,\"no_noise\":%d,\"tags\":[",
-                c.c.ntraj,c.count,c.c.ntraj*c.count,(unsigned long long)c.c.seed,(unsigned long long)c.c.start,c.c.n,c.c.d,c.c.kappa,c.c.denominator,c.c.T,c.c.a,c.c.b,c.c.method,c.c.level,c.c.interaction,c.c.epsilon,c.scaled?"scaled":"single",cpu,elapsed,c.c.threads,c.c.hmax,c.c.cb,c.c.cd,c.c.cl,c.drift_off,c.multiplier,c.c.crossing,c.c.boundary_factor,c.c.refine_factor,(unsigned long long)c.c.step_budget_base,(unsigned long long)c.c.max_steps,c.c.no_noise);
+            fprintf(mf,"{\"schema_version\":2,\"rng\":\"%s\",\"ntraj\":%d,\"tag_count\":%d,\"tag_row_count\":%d,\"seed\":%llu,\"start\":%llu,\"n\":%d,\"d\":%d,\"kappa\":%.17g,\"denominator\":%d,\"T\":%.17g,\"a\":%.17g,\"b\":%.17g,\"method\":\"%s\",\"level\":%d,\"interaction\":\"%s\",\"epsilon\":%.17g,\"tag_boundaries\":\"%s\",\"run_cpu_seconds\":%.17g,\"run_wall_seconds\":%.17g,\"requested_threads\":%d,\"hmax\":%.17g,\"c_brown\":%.17g,\"c_drift\":%.17g,\"c_stiff\":%.17g,\"explicit_caps_off\":%d,\"drift_multiplier\":%.17g,\"crossing\":\"%s\",\"boundary_factor\":%.17g,\"refine_factor\":%d,\"step_budget_base\":%llu,\"max_steps_allowed\":%llu,\"guard_enabled\":0,\"lookahead_stop\":0,\"no_noise\":%d,\"tags\":[",
+                c.c.rc1_stream?"rc1":"threefry4x64-20",c.c.ntraj,c.count,c.c.ntraj*c.count,(unsigned long long)c.c.seed,(unsigned long long)c.c.start,c.c.n,c.c.d,c.c.kappa,c.c.denominator,c.c.T,c.c.a,c.c.b,c.c.method,c.c.level,c.c.interaction,c.c.epsilon,c.scaled?"scaled":"single",cpu,elapsed,c.c.threads,c.c.hmax,c.c.cb,c.c.cd,c.c.cl,c.drift_off,c.multiplier,c.c.crossing,c.c.boundary_factor,c.c.refine_factor,(unsigned long long)c.c.step_budget_base,(unsigned long long)c.c.max_steps,c.c.no_noise);
             for(j=0;j<c.count;j++)fprintf(mf,"%s%d",j?",":"",c.tags[j]);
             fprintf(mf,"],\"boundary_eta\":%.17g}\n",c.boundary_eta);if(fclose(mf))i=1;
         }}

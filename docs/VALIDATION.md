@@ -1,6 +1,6 @@
 # Validation and provenance
 
-The numerical C source is unchanged from the original 0.2.0-rc1 Program Library. Python orchestration and example paths have been revised for this distribution. Source hashes are retained in [SOURCE_IDENTITY.json](SOURCE_IDENTITY.json).
+The records below document the rc1 solver. The corrected rc2 solver versions its random streams and checkpoints. The historical Fir software snapshot retains the original C source. Python orchestration and example paths have been revised for this distribution. Source hashes are retained in [SOURCE_IDENTITY.json](SOURCE_IDENTITY.json).
 
 ## Historical platform checks
 

@@ -13,6 +13,8 @@ results/    Generated locally; excluded from the distribution
 
 `data/` contains supplied files; `results/` contains newly generated files. Runnable configurations and starting coordinates live in `code/examples/`.
 
+The corrected paper release is [v0.2.0-rc2](https://github.com/Hakeem-Hannoon/ParticleCraft/releases/tag/v0.2.0-rc2). New ensembles default to Threefry4x64-20. The four Section 5 configurations select the original rc1 stream to reproduce the archived sample.
+
 Start with `code/cpc.py` for simulations, `code/prepare_sample.py` to verify supplied results, and `code/make_figures.py` to prepare plots. Example inputs are in [`code/examples/`](code/examples/); saved trajectories are in `data/examples/`. The [script reference](docs/SCRIPTS.md) describes the remaining files.
 
 ## Quick start

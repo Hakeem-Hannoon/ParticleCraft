@@ -19,7 +19,7 @@ jobs:
         run: |
           python -m unittest discover -s code -p 'test_prepare_sample.py' -v
           python -m unittest discover -s code -p 'test_make_figures.py' -v
-      - name: Verify supplied sample and prepare Figure 18 scripts
+      - name: Verify supplied sample and prepare Figure 17 scripts
         run: |
           python code/prepare_sample.py --verify-only
           python code/make_figures.py data/examples --output results/figures

@@ -1,13 +1,13 @@
 # Reproducing the supplied research results
 
-This package accompanies the separately supplied paper. The solver is version **0.2.0-rc1**, with the **CPC_v04** examples; section and figure numbers refer to that manuscript version. The manuscript source is maintained separately.
+This package accompanies the separately supplied paper. The solver is version **0.2.0-rc2**, with the **CPC_v06f** examples. The manuscript source is maintained separately.
 
 ## Choose a reproduction route
 
 | Route | What is included | What it establishes |
 | --- | --- | --- |
-| Plot supplied observations | Two standalone MATLAB scripts in `code/matlab/` | Recreates the Figure 18 plots and calculations from embedded observations. |
-| Verify and plot the Fir sample | The checksum-verified result folder, verification and figure-generation scripts | Verifies 7,732 sample files and 769 scientific paths, then prepares Figure 18. |
+| Plot supplied observations | Two standalone MATLAB scripts in `code/matlab/` | Recreates the Figure 17 plots and calculations from embedded observations. |
+| Verify and plot the Fir sample | The checksum-verified result folder, verification and figure-generation scripts | Verifies 7,732 sample files and 769 scientific paths, then prepares Figure 17. |
 | Recompute the small examples | Four configurations, geometries, seeds, solver and analysis scripts | Fresh simulation of the Section 5 examples: 768 two-particle paths and one six-particle path. |
 | Repeat the large experiments | Outside this package | Sections 3–4 require separate paper materials, including complete experiment configurations, geometry, seed/index assignments and execution/analysis recipes. |
 
@@ -29,7 +29,7 @@ All Python commands below run from the repository root. On Windows use `python` 
 
 ## 1. Plot supplied observations
 
-For Figure 18, open MATLAB, add the repository's `code/matlab` directory to the path, and choose a new, empty output directory:
+For Figure 17, open MATLAB, add the repository's `code/matlab` directory to the path, and choose a new, empty output directory:
 
 ```matlab
 addpath('/absolute/path/to/ParticleCraft/code/matlab')
@@ -96,7 +96,7 @@ The [script reference](SCRIPTS.md) explains these files. The [algorithm walkthro
 
 ## Shared example inputs
 
-`code/examples/` contains the runnable example configurations and starting coordinates. The installation checker, reference check, paper-example runner and figure generator use this directory through `cpc.INPUTS`. The files retain their existing bytes, seeds, numerical controls and configuration identities. Copies under `data/examples/inputs/` are retained solely as recorded-run evidence; they are not the working input directory.
+`code/examples/` contains the runnable example configurations and starting coordinates. The installation checker, reference check, paper-example runner and figure generator use this directory through `cpc.INPUTS`. The four Section 5 inputs and the Brownian reference check explicitly select the rc1 generator to reproduce the published observations. Copies under `data/examples/inputs/` are retained solely as recorded-run evidence; they are not the working input directory.
 
 The distributed `DOWNLOAD_MANIFEST.json` covers 7,732 sample files, including the original recorded-run inputs. It differs from the original archive's manifest: account/path sanitization changed metadata and the associated checksums. Scientific observations and recorded inputs remain unchanged. The sample manifest paths have been updated for the flattened `data/examples/` layout; per-file checksums are unchanged. The package manifest also covers the three added installation files. `prepare_sample.py --output DIR` copies the distributed manifest-listed sample; use the canonical input directory for the installation examples. See [provenance and sanitization](VALIDATION.md#provenance-and-sanitization) for the comparison scope.
 

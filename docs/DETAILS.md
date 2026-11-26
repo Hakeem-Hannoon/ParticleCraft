@@ -43,6 +43,7 @@ The default `tag_boundaries="scaled"` uses a_I=a(k-1)/(N-1) and b_I=b(k-1)/(N-1)
 | `method` | The simple interface uses adaptive stochastic Heun integration. |
 | `tags` | Monitored subset sizes k. Each refers to the first k labels, not all combinations of k particles. |
 | `geometry` | Text file of N rows and d coordinates per row, relative to the JSON file. |
+| `rng` | Optional top-level generator name. New ensembles default to `threefry4x64-20`. Use `rc1` only to replay historical streams. Keep the generator, seed and trajectory index fixed for paired refinement. |
 | `seed` | Unsigned 64-bit random seed, written as a string to preserve all digits. |
 | `trajectories` | Intended number of independent realizations; indices start at zero. |
 | `coordinate_samples` | Number of quadratic-in-time observation targets. Initial, event, contraction-level, and terminal snapshots are also saved. |
@@ -81,4 +82,4 @@ The `cost_primary=1` row in `events.csv` records the trajectory's cumulative int
 
 ## License and validation
 
-The source is distributed under the MIT license in [LICENSE](../LICENSE). The same notice is included in the root README. The numerical C source and existing portable interface retain version 0.2.0-rc1. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md connects each component to CPC_v04.
+The source is distributed under the MIT license in [LICENSE](../LICENSE). The same notice is included in the root README. The corrected solver and interface are version 0.2.0-rc2. Tagged output reports a minimum accepted step of zero when the trajectory takes zero steps. The actual Windows, Linux and Fir test scope is documented in VALIDATION.md; PAPER_MAP.md maps the historical paper references.

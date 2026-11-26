@@ -18,7 +18,7 @@ def main():
     geometry = out/"pair.txt"
     geometry.write_text("-1 0 0\n1 0 0\n", encoding="utf-8")
     cfg = cpc.load(cpc.INPUTS/"cloud6.json")
-    cfg.update(geometry="pair.txt", seed="20261101001", trajectories=512, coordinate_samples=2)
+    cfg.update(rng="rc1", geometry="pair.txt", seed="20261101001", trajectories=512, coordinate_samples=2)
     cfg["parameters"].update(n=2, d=3, kappa=0, denominator=2, T=.05, a=1e-8, b=100,
                              hmax=.01, level=1, boundary_eta=0, crossing="endpoint",
                              tag_boundaries="single", tags=[2])

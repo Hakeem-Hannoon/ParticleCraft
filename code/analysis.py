@@ -42,6 +42,22 @@ def shape(flat, k, d):
     return k*trace/2, Q, eig, [v/trace for v in eig] if trace else [None]*d
 
 
+def read_events(folder):
+    """Recover rc1 event times from the accepted state recorded for that tag."""
+    with (folder/"events.csv").open(newline="") as source:
+        events = list(csv.DictReader(source))
+    if cpc.load(folder/"events.csv.meta.json")["schema_version"] == 1:
+        by_tag = {int(e["k"]): e for e in events}
+        with (folder/"coordinates.jsonl").open() as source:
+            for line in source:
+                frame = json.loads(line)
+                if frame["reason"] == "event":
+                    event = by_tag[frame["k"]]
+                    if frame["target"] == float(event["event_time"]):
+                        event["event_time"] = str(frame["time"])
+    return events
+
+
 def analyze(output, points=101, geometry=False):
     if not 2 <= points <= 100000:
         raise ValueError("points must be between 2 and 100000.")
@@ -58,8 +74,7 @@ def analyze(output, points=101, geometry=False):
             raise ValueError("Trajectory directory and identity differ.")
         identity = current
         cfg = cpc.load(path/"CONFIG.json")
-        with (path/"events.csv").open(newline="") as f:
-            events = list(csv.DictReader(f))
+        events = read_events(path)
         if sorted(int(e["k"]) for e in events) != sorted(cfg["parameters"]["tags"]):
             raise ValueError("Event rows do not match the monitored subsets.")
         if any(e["event_cause"] not in cpc.VALID_CAUSES for e in events):
@@ -81,7 +96,7 @@ def analyze(output, points=101, geometry=False):
         for k in cfg["parameters"]["tags"]:
             events = [e for _, _, rows in records for e in rows if int(e["k"]) == k]
             for i in range(points):
-                t = T*i/(points-1)
+                t = T if i == points-1 else T*i/(points-1)
                 ma = sum(e["event_cause"] in ("inner", "shifted_inner") and float(e["event_time"]) <= t for e in events)
                 mb = sum(e["event_cause"] in ("outer", "shifted_outer") and float(e["event_time"]) <= t for e in events)
                 ms = len(events)-ma-mb
@@ -105,7 +120,7 @@ def analyze(output, points=101, geometry=False):
                         if len(frame["x"]) != frame["n"]*frame["d"] or not all(math.isfinite(v) for v in frame["x"]):
                             raise ValueError("Invalid coordinate frame.")
                         for k, end in stop.items():
-                            if frame["time"] > end+1e-12*max(1., end):
+                            if frame["time"] > end:
                                 continue
                             R, Q, eig, fractions = shape(frame["x"], k, frame["d"])
                             writer.writerow([receipt["trajectory_id"], k, frame["time"], frame["step"], R,

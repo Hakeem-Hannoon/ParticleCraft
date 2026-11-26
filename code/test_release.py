@@ -26,7 +26,7 @@ class ReleaseTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_bad_parameters(self):
-        for key, value in (("level", -1), ("T", 0), ("epsilon", 0), ("a", 2),
+        for key, value in (("level", -1), ("T", 0), ("epsilon", 0), ("a", self.cfg["parameters"]["b"]),
                            ("crossing", "typo"), ("boundary_eta", 2), ("denominator", 0)):
             with self.subTest(key=key):
                 cfg = json.loads(json.dumps(self.cfg))
@@ -34,6 +34,63 @@ class ReleaseTests(unittest.TestCase):
                 cpc.write_json(self.config, cfg)
                 with self.assertRaises(ValueError):
                     cpc.configuration(self.config)
+
+    def review_path(self, name, index=0):
+        cpc.write_json(self.config, self.cfg)
+        cpc.run_one(self.config, self.root/name, index, 300, 1, 0)
+        return self.root/name/f"path_{index:06d}"
+
+    def test_independent_streams_and_setup_recovery(self):
+        self.cfg["seed"] = "2779096485"
+        first = self.review_path("a", 1)
+        self.cfg["seed"] = "2779096486"
+        second = self.review_path("b")
+        history = (second/"coordinates.jsonl").read_bytes()
+        self.assertNotEqual(history, (first/"coordinates.jsonl").read_bytes())
+        interrupted = self.root/"retry/path_000000"
+        interrupted.mkdir(parents=True)
+        cpc.write_json(interrupted/"IDENTITY.json", cpc.load(second/"IDENTITY.json"))
+        cpc.write_json(interrupted/"ATTEMPTS.json", [{"exit_code": 2}]*3)
+        self.assertEqual((self.review_path("retry")/"coordinates.jsonl").read_bytes(), history)
+
+    def test_fixed_geometry_and_shift_subdivision(self):
+        geometry = self.root/"line.txt"
+        geometry.write_text("0 0  1 0  2 0  3 0  4 0")
+        self.cfg.update(geometry=str(geometry), rng="rc1", seed="123")
+        p = self.cfg["parameters"]
+        p.update(n=5, d=2, tags=[2], kappa=0, denominator=5, a=.25, b=2.25,
+                 epsilon=10, level=0, T=.25, hmax=.25, boundary_eta=0, boundary_factor=.8)
+        def event(name):
+            with (self.review_path(name)/"events.csv").open() as source:
+                return next(csv.DictReader(source))
+        hit = event("shift")
+        self.assertEqual((hit["event_cause"], float(hit["event_time"])), ("shifted_inner", .0625))
+        p.update(n=2, tags=[2], denominator=2, a=4, b=16, boundary_factor=0)
+        geometry.write_text("-3 0  3 0")
+        self.assertGreater(int(event("inside")["steps"]), 0)
+        p.update(a=.5, b=2)
+        hit = event("outside")
+        self.assertEqual((hit["event_cause"], float(hit["minstep"]), int(hit["steps"])), ("outer", 0, 0))
+
+    def test_horizon_counts_on_rc1_stream(self):
+        geometry = self.root/"pair.txt"
+        geometry.write_text("-1 0  1 0")
+        self.cfg.update(geometry=str(geometry), rng="rc1", seed="123", trajectories=14)
+        self.cfg["parameters"].update(n=2, d=2, denominator=2, tags=[2], kappa=0,
+            T=.1, a=.5, b=2, level=3, hmax=.02, epsilon=10, boundary_eta=0, crossing="endpoint")
+        for i in range(14):
+            self.review_path("grid", i)
+        out = self.root/"grid"
+        cpc.summarize(out)
+        analyze(out, 44)
+        with (out/"summary.csv").open() as f:
+            self.assertEqual(next(csv.DictReader(f))["inward_events"], "5")
+        with (out/"analysis/probabilities.csv").open() as f:
+            last = list(csv.DictReader(f))[-1]
+        self.assertEqual((float(last["t"]), last["inward_count"]), (.1, "5"))
+        from analysis import read_events
+        archived = cpc.HERE.parent/"data/examples/pair_k0/path_000240"
+        self.assertEqual(float(read_events(archived)[0]["event_time"]), .1)
 
     def test_rotated_shape_tensor(self):
         # Points +/- (1,1,0) and +/- (0,0,1): eigenvalues 1,.5,0.

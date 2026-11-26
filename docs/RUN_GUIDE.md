@@ -1,4 +1,4 @@
-# Run the examples in CPC_v04
+# Run the examples in CPC_v06f
 
 For reproduction routes, expected results and what to retain, start with [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
@@ -48,7 +48,7 @@ python code/cpc.py analyze results/cloud6 --geometry
 
 The completed first path is verified and reused. Parameters are N=6, d=3, kappa=5.6, T=0.02, M=8, as in equation (5.1). `results/cloud6/path_000000/` contains events, coordinates, parameters, compiler information and result checksums. Ensemble tables are `summary.csv`, `analysis/probabilities.csv` and `analysis/geometry.csv`. Their columns are defined in ANALYSIS.md.
 
-## 3. Recompute the probability and geometry examples (Figure 18)
+## 3. Recompute the probability and geometry examples (Figure 17)
 
 After the installation check:
 
@@ -65,13 +65,13 @@ make_first_passage
 make_geometry
 ```
 
-The first script solves the backward equation in (2.56)-(2.57), checks its spatial/time-grid refinement, and plots the simulation fractions against U_a and U_b. It saves `acceptance_first_passage.pdf` and `.png`, `reference_predictions.json` and `pde_validation.json`. The second calculates the designated-subset tensor and principal axes from saved coordinates, plots both the configurations and normalized spreads, and saves `acceptance_geometry.pdf` and `.png` and `geometry_values.csv`. Together these are the panels of Figure 18.
+The first script solves the backward equation in the first-passage detection subsection, checks its spatial/time-grid refinement, and plots the simulation fractions against U_a and U_b. It saves `acceptance_first_passage.pdf` and `.png`, `reference_predictions.json` and `pde_validation.json`. The second calculates the designated-subset tensor and principal axes from saved coordinates, plots both the configurations and normalized spreads, and saves `acceptance_geometry.pdf` and `.png` and `geometry_values.csv`. Together these are the panels of Figure 17.
 
 The generated scripts embed the selected observations and contain the mathematical calculations. Each can be copied alone into an empty folder and run with standard MATLAB. `FIGURE_INPUTS.json` records the input-file checksums. The two scripts under `code/matlab/` already embed the supplied Fir observations; use the generated scripts to display newly computed observations.
 
 For the supplied Fir sample, the final inward fractions are 27/256, 141/256 and 191/256 at kappa=0,4,6. The corresponding PDE values are approximately 0.11975, 0.53556 and 0.74318. Other builds can produce different individual outcomes; use the displayed sampling intervals and the numerical-refinement discussion to assess agreement. The installation checker applies explicit pass criteria; these example figures support inspection of the probability and geometry calculations.
 
-## 4. Reproduce Figure 18 directly from supplied results
+## 4. Reproduce Figure 17 directly from supplied results
 
 ```text
 python code/prepare_sample.py --verify-only
@@ -96,7 +96,7 @@ Each task uses one CPU; the array permits up to eight concurrent trajectories. O
 
 An unfinished task writes a checkpoint and requests requeue of the same array index. The scheduler must allow this. Engine errors have a persistent retry limit of two; incompatible or corrupt states are reported for inspection. When a task has stopped, inspect its log and submission record before resubmitting that index with `--index INDEX` and the same configuration and output folder. Preserve the executable and parameters while jobs use them.
 
-Run `summarize` and `analyze` with the same output folder as in Section 2. For the Figure 18 examples, submit each JSON file under `code/examples` to its own output folder (`results/paper/pair_k0`, `pair_k4`, `pair_k6`, `geometry`). The concurrency limits add across separate arrays. After all four configurations complete, run `python3 code/make_figures.py results/paper --output results/paper_figures` and run the generated scripts in MATLAB.
+Run `summarize` and `analyze` with the same output folder as in Section 2. For the Figure 17 examples, submit each JSON file under `code/examples` to its own output folder (`results/paper/pair_k0`, `pair_k4`, `pair_k6`, `geometry`). The concurrency limits add across separate arrays. After all four configurations complete, run `python3 code/make_figures.py results/paper --output results/paper_figures` and run the generated scripts in MATLAB.
 
 Use the site's normal file-transfer service to copy completed output directories for local analysis. Preserve their structure and receipt files. The analysis commands verify completed-result checksums before using them.
 

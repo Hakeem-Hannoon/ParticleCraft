@@ -27,7 +27,7 @@
 #define PI 3.14159265358979323846264338327950288
 typedef struct {
     int n,d,k,denominator,level,ntraj,threads,no_noise,self_test,benchmark_max_repeats;
-    int refine_factor,scalar_control;
+    int refine_factor,scalar_control,rc1_stream;
     uint64_t seed,start,max_steps,step_budget_base;
     double kappa,hmax,cb,cd,cl,a,b,rho,T,R0,outer_distance,benchmark_seconds;
     double boundary_factor,epsilon,return_spread;
@@ -43,7 +43,7 @@ typedef struct {
     char cause[32];
 } Result;
 typedef struct {
-    int D,top,depth,valid;
+    int D,top,depth,valid,rc1_stream;
     uint64_t seed,traj,root,node;
     double duration,root_start,root_end;
     double *inc,*pending,*normal;
@@ -86,23 +86,48 @@ static uint64_t mix64(uint64_t x) {
     return x^(x>>31);
 }
 static double uniform_open(uint64_t x) {
-    double u=((double)(mix64(x)>>11)+0.5)*0x1.0p-53;
+    double u=((double)(x>>11)+0.5)*0x1.0p-53;
     return u>=1.0?nextafter(1.0,0.0):u;
 }
+/* Threefry4x64-20. The seed is the key; trajectory, root, tree node and
+ * purpose/coordinate pair occupy separate words of the counter. */
+static void threefry(uint64_t x[4],uint64_t seed){
+    static const int rotations[8][2]={{14,16},{52,57},{23,40},{5,37},
+                                       {25,33},{46,12},{58,22},{32,32}};
+    uint64_t key[5]={seed,0,0,0,UINT64_C(0x1bd11bdaa9fc1a22)^seed};
+    x[0]+=seed;
+    for(int round=0;round<20;round++){
+        for(int pair=0;pair<2;pair++){
+            int a=2*pair,b=(round%2 ? 3-a : a+1),r=rotations[round%8][pair];
+            x[a]+=x[b];
+            x[b]=((x[b]<<r)|(x[b]>>(64-r)))^x[a];
+        }
+        if(round%4==3){
+            int s=(round+1)/4;
+            for(int j=0;j<4;j++)x[j]+=key[(s+j)%5];
+            x[3]+=s;
+        }
+    }
+}
 /* Each normal pair has a deterministic key independent of threads or step history. */
-static void normals(double *z,int D,uint64_t seed,uint64_t traj,uint64_t root,uint64_t node,uint64_t stream) {
-    uint64_t base=mix64(seed)^mix64(traj+UINT64_C(0xa5a5a5a5))^
+static void normals(double *z,int D,uint64_t seed,uint64_t traj,uint64_t root,uint64_t node,uint64_t stream,int rc1_stream) {
+    uint64_t base=0;
+    if(rc1_stream)base=mix64(seed)^mix64(traj+UINT64_C(0xa5a5a5a5))^
         mix64(root+UINT64_C(0xcafef00d))^mix64(node+UINT64_C(0x7139ac0f))^mix64(stream);
     int i;
     for(i=0;i<D;i+=2){
-        double u=uniform_open(base^mix64((uint64_t)i));
-        double v=uniform_open(base^mix64((uint64_t)i+UINT64_C(0x8000000000000000)));
+        uint64_t words[4]={traj,root,node,(stream<<32)|(unsigned)i};
+        if(rc1_stream){
+            words[0]=mix64(base^mix64((uint64_t)i));
+            words[1]=mix64(base^mix64((uint64_t)i+UINT64_C(0x8000000000000000)));
+        }else threefry(words,seed);
+        double u=uniform_open(words[0]),v=uniform_open(words[1]);
         double r=sqrt(-2.0*log(u)),ang=2.0*PI*v;
         z[i]=r*cos(ang);if(i+1<D)z[i+1]=r*sin(ang);
     }
 }
-static int brown_init(Brownian *w,int D,uint64_t seed,uint64_t traj) {
-    memset(w,0,sizeof(*w));w->D=D;w->seed=seed;w->traj=traj;
+static int brown_init(Brownian *w,int D,uint64_t seed,uint64_t traj,int rc1_stream) {
+    memset(w,0,sizeof(*w));w->D=D;w->seed=seed;w->traj=traj;w->rc1_stream=rc1_stream;
     w->inc=(double*)malloc((size_t)D*sizeof(double));
     w->normal=(double*)malloc((size_t)D*sizeof(double));
     w->pending=(double*)malloc((size_t)D*(TREE_DEPTH+1)*sizeof(double));
@@ -112,7 +137,7 @@ static void brown_free(Brownian *w){free(w->inc);free(w->normal);free(w->pending
 static void brown_root(Brownian *w,double start,double end) {
     int j;w->root_start=start;w->root_end=end;w->duration=end-start;
     w->node=1;w->depth=0;w->top=0;w->valid=1;
-    normals(w->inc,w->D,w->seed,w->traj,w->root,0,UINT64_C(0xB012));
+    normals(w->inc,w->D,w->seed,w->traj,w->root,0,UINT64_C(0xB012),w->rc1_stream);
     for(j=0;j<w->D;j++)w->inc[j]*=sqrt(w->duration);
 }
 static int brown_refine(Brownian *w,double bound) {
@@ -120,7 +145,7 @@ static int brown_refine(Brownian *w,double bound) {
     while(w->duration>bound*(1.0+8.0*DBL_EPSILON)) {
         int slot=w->top;double scale;
         if(w->depth>=TREE_DEPTH||slot>TREE_DEPTH)return 0;
-        normals(w->normal,w->D,w->seed,w->traj,w->root,w->node,UINT64_C(0xB012));
+        normals(w->normal,w->D,w->seed,w->traj,w->root,w->node,UINT64_C(0xB012),w->rc1_stream);
         scale=sqrt(w->duration/4.0);
         for(j=0;j<w->D;j++){
             double left=0.5*w->inc[j]+scale*w->normal[j];
@@ -151,7 +176,8 @@ static double minpair(const double*x,int n,int d) {
         double s=0;for(l=0;l<d;l++){double y=x[(size_t)i*d+l]-x[(size_t)j*d+l];s+=y*y;}
         if(!isfinite(s))return NAN;
         if(s<m)m=s;
-    }return sqrt(m);
+    }
+    return sqrt(m);
 }
 /* Closest pair at the returned accepted state; indices are zero based.
  * The existing minpair result remains the minimum distance over the path. */
@@ -232,7 +258,7 @@ static double harmonic(const Config*c,double R,int derivative) {
 }
 static int initialize(const Config*c,uint64_t id,double*x,double*mean) {
     int i,j;double R,scale;
-    normals(x,c->n*c->d,c->seed,id,0,0,UINT64_C(0x1A171A1));
+    normals(x,c->n*c->d,c->seed,id,0,0,UINT64_C(0x1A171A1),c->rc1_stream);
     R=spread(x,c->k,c->d,mean);if(!(R>0)||!isfinite(R))return 0;scale=sqrt(c->R0/R);
     for(i=0;i<c->n;i++)for(j=0;j<c->d;j++)x[(size_t)i*c->d+j]=(x[(size_t)i*c->d+j]-mean[j])*scale;
     if(!strcmp(c->init,"separated"))for(i=c->k;i<c->n;i++){
@@ -343,7 +369,7 @@ static void simulate(const Config*c,uint64_t id,Result*r) {
     x=(double*)malloc(D*sizeof(double));y=(double*)malloc(D*sizeof(double));b=(double*)malloc(D*sizeof(double));b2=(double*)malloc(D*sizeof(double));
     mean=(double*)malloc((size_t)c->d*sizeof(double));mean2=(double*)malloc((size_t)c->d*sizeof(double));
     bm=(double*)malloc((size_t)c->d*sizeof(double));rows=(double*)malloc((size_t)c->n*sizeof(double));
-    if(!x||!y||!b||!b2||!mean||!mean2||!bm||!rows||!brown_init(&w,(int)D,c->seed,id))goto finish;
+    if(!x||!y||!b||!b2||!mean||!mean2||!bm||!rows||!brown_init(&w,(int)D,c->seed,id,c->rc1_stream))goto finish;
     if(!initialize(c,id,x,mean))goto finish;
     initialized=1;
     R=spread(x,c->k,c->d,mean);ell=minpair(x,c->n,c->d);r->R0=R;r->Rend=R;r->minpair=ell;p0=harmonic(c,R,0);r->hres=0;
@@ -445,7 +471,7 @@ static void simulate_scalar(const Config*c,uint64_t id,Result*r){
     r->min_predictor=NAN;
     r->entry_time=r->return_time=NAN;r->min_pair_i=r->min_pair_j=-1;
     r->minstep=DBL_MAX;strcpy(r->cause,"numerical_failure");
-    if(!brown_init(&w,1,c->seed,id))goto done;
+    if(!brown_init(&w,1,c->seed,id,c->rc1_stream))goto done;
     for(;;){
         double h,bound,lo,hi;
         if(r->t>=c->T){strcpy(r->cause,"horizon");break;}
@@ -485,7 +511,7 @@ static void usage(void){
          " --observe exit|encounter --return-spread .1 --scalar-control 0|1\n"
          " --no-noise --self-test\nEndpoint event monitor. hmax fixes the common Brownian root interval across levels.");
 }
-static int parse(Config*c,int argc,char**argv){
+static int parse(Config*c,int argc,char**argv,int fixed_geometry){
     int i,max_steps_given=0;memset(c,0,sizeof(*c));c->n=2;c->d=2;c->k=0;c->denominator=-1;c->ntraj=128;c->threads=1;
     c->seed=123;c->max_steps=2000000;c->kappa=2;c->hmax=.01;c->cb=.4;c->cd=.2;c->cl=.2;
     c->benchmark_max_repeats=100;
@@ -496,6 +522,7 @@ static int parse(Config*c,int argc,char**argv){
     strcpy(c->method,"euler");strcpy(c->init,"gaussian");strcpy(c->out,"results.csv");strcpy(c->case_id,"case");strcpy(c->replicate,"pilot");
     for(i=1;i<argc;i++){
         const char*key=argv[i],*v;if(!strcmp(key,"--help")){usage();return 2;}
+        if(!strcmp(key,"--rc1-stream")){c->rc1_stream=1;continue;}
         if(!strcmp(key,"--no-noise")){c->no_noise=1;continue;}
         if(!strcmp(key,"--self-test")){c->self_test=1;continue;}
         if(!strcmp(key,"--max-steps"))max_steps_given=1;
@@ -526,7 +553,7 @@ static int parse(Config*c,int argc,char**argv){
     }
     if(c->n<2||c->d<1||c->k<2||c->k>c->n||c->denominator<1||c->level>40||c->ntraj<1||c->threads<1||c->max_steps<1||
        c->benchmark_seconds<0||c->benchmark_seconds>3600||c->benchmark_max_repeats<1||c->benchmark_max_repeats>100000||
-       !(c->hmax>0)||!(c->cb>0)||!(c->cd>0)||!(c->cl>0)||!(c->a>0)||!(c->a<c->R0)||!(c->R0<c->b)||
+       !(c->hmax>0)||!(c->cb>0)||!(c->cd>0)||!(c->cl>0)||!(c->a>0)||!(c->a<c->b)||(!fixed_geometry&&!(c->a<c->R0&&c->R0<c->b))||
        !(c->rho>0)||!(c->T>0)||c->kappa<0||!(c->outer_distance>0)||(size_t)c->n*c->d>1000000||
        c->start>UINT64_MAX-(uint64_t)c->ntraj)return 0;
     if(strcmp(c->method,"euler")&&strcmp(c->method,"corrected")&&strcmp(c->method,"heun")&&strcmp(c->method,"pair_lie")&&strcmp(c->method,"pair_strang"))return 0;
@@ -537,11 +564,11 @@ static int parse(Config*c,int argc,char**argv){
     if(strcmp(c->predictor_policy,"stop")&&strcmp(c->predictor_policy,"extend"))return 0;
     if(!strcmp(c->predictor_policy,"extend")&&(!singular(c)||strcmp(c->method,"heun")||
        !(c->rho*c->rho>0)||!isfinite(c->rho*c->rho)||c->scalar_control))return 0;
-    if(!(c->boundary_factor>0)||c->refine_factor<2||c->refine_factor>1024||c->scalar_control>1||c->epsilon<0)return 0;
+    if(c->boundary_factor<0||c->refine_factor<2||c->refine_factor>1024||c->scalar_control>1||c->epsilon<0)return 0;
     if(!singular(c)&&(!(c->epsilon*c->epsilon>0)||!isfinite(c->epsilon*c->epsilon)||!strcmp(c->method,"corrected")))return 0;
     if(singular(c)&&(!strcmp(c->method,"pair_lie")||!strcmp(c->method,"pair_strang")))return 0;
     if(!strcmp(c->observe,"encounter")&&(!strcmp(c->crossing,"shift")||!(c->a<c->return_spread)||!(c->return_spread<c->b)))return 0;
-    if(!strcmp(c->crossing,"shift")){
+    if(!fixed_geometry&&!strcmp(c->crossing,"shift")){
         double lo,hi;if(!crossing_limits(c,ldexp(c->hmax,-c->level),&lo,&hi))return 0;
     }
     if(c->scalar_control){
@@ -552,7 +579,10 @@ static int parse(Config*c,int argc,char**argv){
 }
 static int selftest(void){
     Brownian a,b;double sum[7]={0},root[7],maxerr=0,centre_error=0,flow_error=0;int i,k;
-    if(!brown_init(&a,7,123,51)||!brown_init(&b,7,123,51))return 1;
+    uint64_t sample[4]={0};
+    threefry(sample,0);
+    if(sample[0]!=UINT64_C(0x09218ebde6c85537)||sample[1]!=UINT64_C(0x55941f5266d86105))return 1;
+    if(!brown_init(&a,7,123,51,0)||!brown_init(&b,7,123,51,0))return 1;
     brown_root(&a,0,1);brown_root(&b,0,1);memcpy(root,a.inc,sizeof(root));
     for(k=0;k<32;k++){if(!brown_refine(&b,1.0/32))return 1;for(i=0;i<7;i++)sum[i]+=b.inc[i];brown_advance(&b);}
     for(i=0;i<7;i++)maxerr=fmax(maxerr,fabs(root[i]-sum[i]));
@@ -604,7 +634,7 @@ int main(int argc,char**argv){
     Config c;Result*results,*repeated=NULL;FILE*f;
     double started,elapsed=0,cpu_started,cpu_elapsed=0,warm_wall=0,warm_cpu=0;
     double all_started,all_cpu_started,total_wall,total_cpu;
-    int i,repeats=0,warmups=0,target_met,parsed=parse(&c,argc,argv);
+    int i,repeats=0,warmups=0,target_met,parsed=parse(&c,argc,argv,0);
     if(parsed==2)return 0;
     if(!parsed){fprintf(stderr,"Invalid arguments. Use --help.\n");return 2;}
     if(c.self_test)return selftest();

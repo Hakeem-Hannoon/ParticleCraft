@@ -1,7 +1,8 @@
 """Build two standalone MATLAB scripts from a complete paper-example output folder."""
-import argparse,csv,json,math
+import argparse,json,math
 from pathlib import Path
 import cpc
+from analysis import read_events
 HERE=Path(__file__).resolve().parent
 def wilson(m,n):
     z=1.959963984540054;p=m/n;den=1+z*z/n
@@ -36,7 +37,10 @@ set(groot,'defaultTextInterpreter','latex','defaultAxesTickLabelInterpreter','la
         events=[]
         for folder in verify_setting(root,f'pair_k{kappa}'):
             path=folder/'events.csv';hashes[str(path.relative_to(root))]=cpc.sha(path)
-            with path.open() as f:events.extend(csv.DictReader(f))
+            if cpc.load(folder/'events.csv.meta.json')['schema_version']==1:
+                coords=folder/'coordinates.jsonl'
+                hashes[str(coords.relative_to(root))]=cpc.sha(coords)
+            events.extend(read_events(folder))
         if len(events)!=256:raise ValueError('Expected 256 pair outcomes per supplied setting.')
         rows=[]
         for j in range(1,9):
@@ -47,11 +51,12 @@ set(groot,'defaultTextInterpreter','latex','defaultAxesTickLabelInterpreter','la
         first+=f'data{{{setting}}}=['+';\n'.join(' '.join(format(v,'.17g') for v in row) for row in rows)+'];\n'
     first_script=first+(HERE/'figure_templates/pde_tail.txt').read_text()
     folder=verify_setting(root,'geometry')[0]
-    with (folder/'events.csv').open() as f:stops=[float(e['event_time']) for e in csv.DictReader(f)]
+    path=folder/'events.csv';hashes[str(path.relative_to(root))]=cpc.sha(path)
+    stops=[float(e['event_time']) for e in read_events(folder)]
     path=folder/'coordinates.jsonl';frames={}
     for line in path.read_text().splitlines():
         frame=json.loads(line)
-        if frame['time']<=min(stops)+1e-12:frames[frame['step'],frame['time']]=frame
+        if frame['time']<=min(stops):frames[frame['step'],frame['time']]=frame
     frames=sorted(frames.values(),key=lambda f:f['time'])
     raw=';\n'.join(' '.join(format(v,'.17g') for v in [f['time'],*f['x']]) for f in frames)
     script=(HERE/'figure_templates/geometry_template.txt').read_text().replace('EMBEDDED_COORDINATES',raw)

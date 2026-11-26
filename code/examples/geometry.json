@@ -26,6 +26,7 @@
     ]
   },
   "geometry": "cloud6.txt",
+  "rng": "rc1",
   "seed": "20261020001",
   "trajectories": 1,
   "coordinate_samples": 64

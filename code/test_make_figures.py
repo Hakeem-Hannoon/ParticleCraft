@@ -33,7 +33,7 @@ class FigurePreparationTests(unittest.TestCase):
         self.assertEqual({p.name for p in output.iterdir()},
                          {"make_first_passage.m", "make_geometry.m", "FIGURE_INPUTS.json"})
         recorded = json.loads((output / "FIGURE_INPUTS.json").read_text())
-        self.assertEqual(len(recorded), 769)
+        self.assertEqual(len(recorded), 2*769)
         for name, digest in recorded.items():
             self.assertEqual(before[name], digest)
         self.assertIn("data{3}", (output / "make_first_passage.m").read_text())

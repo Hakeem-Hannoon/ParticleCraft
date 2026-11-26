@@ -60,7 +60,7 @@ static int ck_load(const CloseConfig*c,uint64_t id,CloseResult*r,Brownian*w,doub
     if(!ck_name(name,sizeof(name),id,".bin"))return 0;
     f=fopen(name,"rb");if(!f){if(errno==ENOENT)return 0;ck_fatal("cannot open existing checkpoint");}
     ck_transfer(f,&h,sizeof(h),0,&hash);
-    if(h.version!=1||h.config!=ck_config(c)||h.id!=id||h.bytes_result!=sizeof(*r)||h.bytes_brownian!=sizeof(*w)||
+    if(h.version!=2||h.config!=ck_config(c)||h.id!=id||h.bytes_result!=sizeof(*r)||h.bytes_brownian!=sizeof(*w)||
        h.brownian.D!=(int)D||h.brownian.seed!=c->c.seed||h.brownian.traj!=id||h.brownian.top<0||h.brownian.top>TREE_DEPTH+1||
        h.brownian.depth<0||h.brownian.depth>TREE_DEPTH||h.brownian.inc||h.brownian.pending||h.brownian.normal)
         ck_fatal("version, ABI, parameters or Brownian state differs");
@@ -75,7 +75,7 @@ static int ck_load(const CloseConfig*c,uint64_t id,CloseResult*r,Brownian*w,doub
 static void ck_save(const CloseConfig*c,uint64_t id,const CloseResult*r,const Brownian*w,const double*x,const double*b,double ell,double L,double wall){
     char name[2048],tmp[2060];FILE*f;CloseCheckpoint h;uint64_t hash=UINT64_C(14695981039346656037);size_t D=(size_t)w->D;
     if(!ck_name(name,sizeof(name),id,".bin"))return;
-    memset(&h,0,sizeof(h));h.version=1;h.config=ck_config(c);h.bytes_result=sizeof(*r);h.bytes_brownian=sizeof(*w);h.id=id;
+    memset(&h,0,sizeof(h));h.version=2;h.config=ck_config(c);h.bytes_result=sizeof(*r);h.bytes_brownian=sizeof(*w);h.id=id;
     h.result=*r;h.result.path.wall=wall;h.brownian=*w;h.brownian.inc=h.brownian.pending=h.brownian.normal=NULL;h.ell=ell;h.L=L;
     snprintf(tmp,sizeof(tmp),"%s.tmp",name);f=fopen(tmp,"wb");if(!f)ck_fatal("cannot create checkpoint temporary");
     ck_transfer(f,&h,sizeof(h),1,&hash);ck_transfer(f,(void*)x,D*sizeof(double),1,&hash);ck_transfer(f,(void*)b,D*sizeof(double),1,&hash);
