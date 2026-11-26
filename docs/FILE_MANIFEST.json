@@ -35,7 +35,7 @@
     "code/test_make_figures.py": "bf6a39fe30741407a20f99d61231ab6450ea246a4d2cb4a4daaf96ee742637a1",
     "code/test_package.py": "1664ddb0b6ce5a3820e4372a17c71948ffa8ce7af30f6c2c781b77308cfa5b53",
     "code/test_prepare_sample.py": "17b4260c5c0e3e5f31c315e17258142fc8f56a01fa6638b5f53420b5f2ab80a9",
-    "code/test_release.py": "121dd7b69fe10f12560825c6d9ae2a941dda1b5598d9ec6b533af7b804f99659",
+    "code/test_release.py": "8fef69fd23904ca525c502aa7a85fd2e9e9c3968938c147b11a66cb6af0af1f5",
     "code/verify_reference.py": "a6f96af28f60395936ce5be58a35495f12376393279983ac05d61bade69633da",
     "code/verify_release.py": "9b3c9f69c3873f931404c7db3b4be245e1454de6f86036ddd23d90796b4e9df3",
     "data/examples/ACCEPTANCE.json": "02fabf151d31f2dde1ab7c7bb497b39bc400e35fe7e860adb0ca14993858d584",

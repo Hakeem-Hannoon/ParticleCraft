@@ -35,23 +35,23 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     cpc.configuration(self.config)
 
-    def review_path(self, name, index=0):
+    def run_trajectory(self, name, index=0):
         cpc.write_json(self.config, self.cfg)
         cpc.run_one(self.config, self.root/name, index, 300, 1, 0)
         return self.root/name/f"path_{index:06d}"
 
     def test_independent_streams_and_setup_recovery(self):
         self.cfg["seed"] = "2779096485"
-        first = self.review_path("a", 1)
+        first = self.run_trajectory("a", 1)
         self.cfg["seed"] = "2779096486"
-        second = self.review_path("b")
+        second = self.run_trajectory("b")
         history = (second/"coordinates.jsonl").read_bytes()
         self.assertNotEqual(history, (first/"coordinates.jsonl").read_bytes())
         interrupted = self.root/"retry/path_000000"
         interrupted.mkdir(parents=True)
         cpc.write_json(interrupted/"IDENTITY.json", cpc.load(second/"IDENTITY.json"))
         cpc.write_json(interrupted/"ATTEMPTS.json", [{"exit_code": 2}]*3)
-        self.assertEqual((self.review_path("retry")/"coordinates.jsonl").read_bytes(), history)
+        self.assertEqual((self.run_trajectory("retry")/"coordinates.jsonl").read_bytes(), history)
 
     def test_fixed_geometry_and_shift_subdivision(self):
         geometry = self.root/"line.txt"
@@ -61,7 +61,7 @@ class ReleaseTests(unittest.TestCase):
         p.update(n=5, d=2, tags=[2], kappa=0, denominator=5, a=.25, b=2.25,
                  epsilon=10, level=0, T=.25, hmax=.25, boundary_eta=0, boundary_factor=.8)
         def event(name):
-            with (self.review_path(name)/"events.csv").open() as source:
+            with (self.run_trajectory(name)/"events.csv").open() as source:
                 return next(csv.DictReader(source))
         hit = event("shift")
         self.assertEqual((hit["event_cause"], float(hit["event_time"])), ("shifted_inner", .0625))
@@ -79,7 +79,7 @@ class ReleaseTests(unittest.TestCase):
         self.cfg["parameters"].update(n=2, d=2, denominator=2, tags=[2], kappa=0,
             T=.1, a=.5, b=2, level=3, hmax=.02, epsilon=10, boundary_eta=0, crossing="endpoint")
         for i in range(14):
-            self.review_path("grid", i)
+            self.run_trajectory("grid", i)
         out = self.root/"grid"
         cpc.summarize(out)
         analyze(out, 44)
