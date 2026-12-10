@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "ParticleCraft: An Adaptive Algorithm for Brownian Particle Systems with Singular Attraction"
+authors:
+  - family-names: Hannoon
+    given-names: Hakeem
+  - family-names: Kinzebulatov
+    given-names: Damir
+  - family-names: Shevyakov
+    given-names: Alexey
+year: 2026
+url: "https://arxiv.org/abs/2612.08512"
+identifiers:
+  - type: arXiv
+    value: "2612.08512"
+    description: "arXiv preprint"
