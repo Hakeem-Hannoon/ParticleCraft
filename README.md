@@ -53,3 +53,21 @@ These commands reproduce the small Section 5 examples. The larger Sections 3–4
 ## Reference documentation
 
 [Mathematics](docs/ALGORITHM.md) · [Settings and files](docs/DETAILS.md) · [Statistics](docs/ANALYSIS.md) · [Scripts and outputs](docs/SCRIPTS.md) · [Validation](docs/VALIDATION.md) · [Maintenance and releases](docs/REPOSITORY.md)
+
+## Citation
+
+If you use this software or the accompanying paper, please cite:
+
+```bibtex
+@misc{hannoon2026particlecraftadaptivealgorithmbrownian,
+      title={ParticleCraft: An Adaptive Algorithm for Brownian Particle Systems with Singular Attraction}, 
+      author={Hakeem Hannoon and Damir Kinzebulatov and Alexey Shevyakov},
+      year={2026},
+      eprint={2612.08512},
+      archivePrefix={arXiv},
+      primaryClass={physics.comp-ph},
+      url={https://arxiv.org/abs/2612.08512}, 
+}
+```
+
+Paper: [arXiv:2612.08512](https://arxiv.org/abs/2612.08512).
